@@ -44,8 +44,6 @@ h1{margin:0}h1 canvas{display:block;image-rendering:pixelated;height:auto;max-wi
 /* the console: cartridges stand on top, the chosen one is pushed down into the slot */
 #shelf{position:relative;flex:none;height:calc(var(--cart)*1.5 + var(--slab) + var(--sb))}
 #deck{position:absolute;left:0;right:0;bottom:0;height:calc(var(--slab) + var(--sb));background:var(--deck);box-shadow:inset 0 6px 0 var(--deckTop),0 -4px 0 var(--ink);pointer-events:none}
-#mouth{position:absolute;top:-6px;height:calc(var(--slab)*.34 + 10px);background:#0d0a20;border-radius:4px 4px 8px 8px;box-shadow:0 0 0 4px var(--ink),0 5px 0 4px #7a6cc0;transition:left .2s ease-out,width .2s;opacity:0}
-#mouth.on{opacity:1}
 #led{position:absolute;right:calc(26px + var(--sr));bottom:calc(var(--sb) + var(--slab)*.5 - 5px);width:12px;height:10px;background:#ff4b3e;box-shadow:0 0 10px #ff4b3e,0 0 0 3px var(--ink)}
 #tip{position:absolute;right:calc(52px + var(--sr));bottom:calc(var(--sb) + var(--slab)*.5);transform:translateY(50%);margin:0;color:#cfc6ff;font-size:clamp(14px,min(2.6vh,3.6vw),20px);white-space:nowrap}
 #carts{position:absolute;left:0;right:0;top:0;bottom:calc(var(--slab) + var(--sb));display:flex;gap:calc(var(--cart)*.16);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 calc(28px + var(--sr)) 0 calc(28px + var(--sl));align-items:flex-end}
@@ -87,7 +85,7 @@ body.go #dark{opacity:1}
   <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M2 9V2h7v3H5v4zM15 2h7v7h-3V5h-4zM19 15h3v7h-7v-3h4zM2 15h3v4h4v3H2z"/></svg></button></header>
  <div id="info"><h1><span class="sr" id="name" aria-live="polite"></span><canvas id="title" aria-hidden="true"></canvas></h1>
   <p id="blurb"></p><div id="row"><button id="play">Play</button><p id="prog"></p></div></div>
- <div id="shelf"><div id="carts" role="group" aria-label="Choose a game"></div><div id="deck"><div id="mouth"></div><span id="led"></span><p id="tip">Tap a cartridge to change game</p></div></div>
+ <div id="shelf"><div id="carts" role="group" aria-label="Choose a game"></div><div id="deck"><span id="led"></span><p id="tip">Tap a cartridge to change game</p></div></div>
 </main>
 <div id="dark"></div>
 <script src="games.js"></script>
@@ -130,9 +128,7 @@ let held=null;(function pad(){const now={};try{for(const p of navigator.getGamep
 function fit(){const W=innerWidth,H=innerHeight,p=H>W,n=$('carts').children.length,avail=W-56,
  max=p?Math.min(190,H*.13,W*.3):H<=480?Math.min(100,H*.22):Math.min(176,H*.2,W*.17);
  document.documentElement.style.setProperty('--cart',Math.round(Math.max(64,Math.min(max,avail/(n+(n-1)*.16))))+'px');slot()}
-/* the slot opening sits under whichever cartridge is plugged in */
-function slot(){const m=$('mouth'),b=carts[at];if(!b)return;const r=b.getBoundingClientRect();m.style.left=(r.left-8)+'px';m.style.width=(r.width+16)+'px';m.classList.add('on')}
-$('carts').addEventListener('scroll',slot,{passive:true});
+function slot(){}
 addEventListener('resize',()=>{fit();sizeTitle()});fit();
 /* once, after opening: the other cartridges hop to show they can be picked */
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>[...$('carts').children].forEach((c,k)=>{if(c.getAttribute('aria-pressed')==='true')return;setTimeout(()=>{c.classList.add('hop');c.addEventListener('animationend',()=>c.classList.remove('hop'),{once:true})},k*140)}),900);

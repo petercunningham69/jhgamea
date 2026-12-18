@@ -41,32 +41,39 @@ h1{margin:0}h1 canvas{display:block;image-rendering:pixelated;height:auto;max-wi
 #play:active{transform:translateY(4px);box-shadow:0 2px 0 #c9701c,0 0 0 4px var(--ink),0 2px 0 4px var(--ink)}
 #prog{color:var(--gold);font-weight:700;font-size:clamp(17px,2.9vh,22px)}
 :focus-visible{outline:4px solid #fff;outline-offset:6px}
-/* the cartridges stand in the console */
-#shelf{position:relative;flex:none;height:calc(var(--cart)*1.16 + var(--slab)*.62 + var(--sb) + 14px);margin-bottom:0}
-#deck{position:absolute;left:0;right:0;bottom:0;height:calc(var(--slab) + var(--sb));background:var(--deck);box-shadow:inset 0 6px 0 var(--deckTop),0 -4px 0 var(--ink);pointer-events:none;z-index:2}
-#slot{position:absolute;left:0;right:0;bottom:calc(var(--slab) + var(--sb));height:0}
-#carts{position:absolute;inset:0 0 calc(var(--slab) + var(--sb) - 2px) 0;display:flex;gap:calc(var(--cart)*.16);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 calc(28px + var(--sr)) 0 calc(28px + var(--sl));align-items:flex-end;scroll-behavior:smooth}
+/* the console: cartridges stand on top, the chosen one is pushed down into the slot */
+#shelf{position:relative;flex:none;height:calc(var(--cart)*1.5 + var(--slab) + var(--sb))}
+#deck{position:absolute;left:0;right:0;bottom:0;height:calc(var(--slab) + var(--sb));background:var(--deck);box-shadow:inset 0 6px 0 var(--deckTop),0 -4px 0 var(--ink);pointer-events:none}
+#mouth{position:absolute;top:-6px;height:calc(var(--slab)*.34 + 10px);background:#0d0a20;border-radius:4px 4px 8px 8px;box-shadow:0 0 0 4px var(--ink),0 5px 0 4px #7a6cc0;transition:left .2s ease-out,width .2s;opacity:0}
+#mouth.on{opacity:1}
+#led{position:absolute;right:calc(26px + var(--sr));bottom:calc(var(--sb) + var(--slab)*.5 - 5px);width:12px;height:10px;background:#ff4b3e;box-shadow:0 0 10px #ff4b3e,0 0 0 3px var(--ink)}
+#tip{position:absolute;right:calc(52px + var(--sr));bottom:calc(var(--sb) + var(--slab)*.5);transform:translateY(50%);margin:0;color:#cfc6ff;font-size:clamp(14px,min(2.6vh,3.6vw),20px);white-space:nowrap}
+#carts{position:absolute;left:0;right:0;top:0;bottom:calc(var(--slab) + var(--sb));display:flex;gap:calc(var(--cart)*.16);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 calc(28px + var(--sr)) 0 calc(28px + var(--sl));align-items:flex-end}
 #carts::-webkit-scrollbar{display:none}
-.cart{flex:none;position:relative;width:var(--cart);height:calc(var(--cart)*1.34);transform:translateY(42%);transition:transform .22s cubic-bezier(.3,1.25,.5,1);background:var(--c);border-radius:8px 8px 0 0;
+.cart{flex:none;position:relative;width:var(--cart);height:calc(var(--cart)*1.34);transition:transform .24s cubic-bezier(.3,1.3,.5,1);background:var(--c);border-radius:8px 8px 0 0;
  clip-path:polygon(0 5%,5% 5%,5% 0,95% 0,95% 5%,100% 5%,100% 100%,0 100%);padding:calc(var(--cart)*.15) calc(var(--cart)*.11) 0}
 .cart::before{content:'';position:absolute;left:22%;right:22%;top:calc(var(--cart)*.045);height:calc(var(--cart)*.06);background:repeating-linear-gradient(90deg,rgba(0,0,0,.32) 0 5%,transparent 5% 10%)}
 .cart::after{content:'';position:absolute;inset:0;box-shadow:inset 5px 0 0 rgba(255,255,255,.28),inset -6px 0 0 rgba(0,0,0,.24);pointer-events:none}
 .cart img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--ink);border-radius:4px;background:var(--ink)}
-.cart[aria-pressed=true]{transform:translateY(16%)}
+.cart i{display:block;font-style:normal;font-weight:700;text-align:center;color:#fff;font-size:calc(var(--cart)*.105);line-height:1;margin-top:calc(var(--cart)*.05);white-space:nowrap;overflow:hidden;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+@media(hover:hover){button.cart:not([aria-pressed=true]):hover{transform:translateY(-7%)}}
+.cart[aria-pressed=true]{transform:translateY(24%)}
 .cart:focus-visible{outline:0}.cart:focus-visible img{border-color:#fff}
 .cart.in{transform:translateY(112%);transition:transform .26s cubic-bezier(.6,0,.9,.5)}
-.next{--c:#4a3f7c;cursor:default;pointer-events:none}.next b{display:grid;place-items:center;width:100%;aspect-ratio:1;border:3px dashed #8f82c9;border-radius:4px;font-size:calc(var(--cart)*.4);color:#b9aeea;line-height:1}
+.cart.hop{animation:hop .5s cubic-bezier(.3,0,.4,1)}
+@keyframes hop{40%{transform:translateY(-14%)}70%{transform:translateY(0)}85%{transform:translateY(-4%)}}
+.next{--c:#4a3f7c;cursor:default;pointer-events:none}.next b{display:grid;place-items:center;width:100%;aspect-ratio:1;border:3px dashed #8f82c9;border-radius:4px;font-size:calc(var(--cart)*.4);color:#b9aeea;line-height:1}.next i{color:#b9aeea}
 #dark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .22s .22s;z-index:9}
 body.go #dark{opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(orientation:portrait){
- :root{--cart:clamp(96px,27vw,190px);--slab:clamp(40px,7vh,80px)}
+ :root{--slab:clamp(44px,7vh,80px)}
  #scene{bottom:34%}#scene img{object-position:var(--ft) 60%}#scene::after{background:linear-gradient(transparent 48%,rgba(43,35,80,.75) 74%,var(--deckLow))}
  #info{justify-content:flex-end;padding-bottom:22px}
  #blurb{font-size:clamp(18px,2.4vh,26px)}#play{font-size:30px;min-height:62px}
 }
 @media(orientation:landscape) and (max-height:480px){
- :root{--cart:clamp(62px,22vh,96px);--slab:clamp(20px,7vh,34px)}
+ :root{--slab:clamp(26px,8vh,38px)}#tip{display:none}
  header{padding-top:calc(12px + var(--st))}#brand{height:20px}#full{position:absolute;top:calc(12px + var(--st));right:calc(16px + var(--sr))}
  #blurb{margin-top:5px}#row{margin-top:9px}#info{padding-bottom:4px}
 }
@@ -80,7 +87,7 @@ body.go #dark{opacity:1}
   <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M2 9V2h7v3H5v4zM15 2h7v7h-3V5h-4zM19 15h3v7h-7v-3h4zM2 15h3v4h4v3H2z"/></svg></button></header>
  <div id="info"><h1><span class="sr" id="name" aria-live="polite"></span><canvas id="title" aria-hidden="true"></canvas></h1>
   <p id="blurb"></p><div id="row"><button id="play">Play</button><p id="prog"></p></div></div>
- <div id="shelf"><div id="carts" role="group" aria-label="Choose a game"></div><div id="deck"></div></div>
+ <div id="shelf"><div id="carts" role="group" aria-label="Choose a game"></div><div id="deck"><div id="mouth"></div><span id="led"></span><p id="tip">Tap a cartridge to change game</p></div></div>
 </main>
 <div id="dark"></div>
 <script src="games.js"></script>
@@ -97,15 +104,15 @@ let AC,at=0,busy=false;
 function beep(f,t=0,d=.07,type='square'){try{AC=AC||new(window.AudioContext||webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),v=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.05,s);v.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(v).connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
 G.forEach((g,i)=>{
  const a=new Image();a.src=g.art;a.alt='';a.style.setProperty('--fx',g.focus||'50%');a.style.setProperty('--ft',g.focusTall||g.focus||'50%');if(g.pixelArt)a.className='px';$('scene').append(a);
- const b=document.createElement('button'),l=new Image();b.className='cart';b.style.setProperty('--c',g.shell);b.setAttribute('aria-label',g.title.join(' '));l.src=g.label;l.alt='';l.draggable=false;b.append(l);
+ const b=document.createElement('button'),l=new Image();b.className='cart';b.style.setProperty('--c',g.shell);b.setAttribute('aria-label',g.title.join(' '));l.src=g.label;l.alt='';l.draggable=false;const t=document.createElement('i');t.textContent=g.short||g.title[g.title.length-1];b.append(l,t);
  b.onclick=()=>{if(i===at)play();else pick(i,true)};$('carts').append(b)});
-{const n=document.createElement('div');n.className='cart next';n.setAttribute('aria-hidden','true');n.innerHTML='<b>?</b>';$('carts').append(n)}
+{const n=document.createElement('div');n.className='cart next';n.setAttribute('aria-hidden','true');n.innerHTML='<b>?</b><i>Soon</i>';$('carts').append(n)}
 const carts=[...document.querySelectorAll('button.cart')],arts=[...document.querySelectorAll('#scene img')];
 function sizeTitle(){const c=$('title'),p=matchMedia('(orientation:portrait)').matches,u=Math.max(3,Math.floor(Math.min(innerWidth*(p?.86:.5)/(c.width/2),innerHeight*(p?.15:.26)/(c.height/2))));c.style.width=c.width/2*u+'px'}
 function pick(i,snd){if(busy)return;at=(i+G.length)%G.length;const g=G[at];
  carts.forEach((b,k)=>b.setAttribute('aria-pressed',k===at));arts.forEach((a,k)=>a.classList.toggle('on',k===at));
  letters($('title'),g.title,g.letters);sizeTitle();$('name').textContent=g.title.join(' ');$('blurb').textContent=g.blurb;$('prog').textContent=g.progress?g.progress(get):'';
- const b=carts[at],s=$('carts');s.scrollLeft=b.offsetLeft-(s.clientWidth-b.offsetWidth)/2;
+ const b=carts[at],s=$('carts');if(s.scrollWidth>s.clientWidth+2)s.scrollLeft=b.offsetLeft-(s.clientWidth-b.offsetWidth)/2;slot();
  if(snd){beep(440+at*90);beep(660+at*90,.06)}}
 function play(){if(busy)return;busy=true;const g=G[at];try{localStorage.setItem('jh-last',g.id)}catch(e){}
  carts[at].classList.add('in');document.body.classList.add('go');beep(110,.2,.09);beep(523,.26);beep(659,.33);beep(784,.4,.16);setTimeout(()=>location.href='games/'+g.id+'/',480)}
@@ -119,7 +126,16 @@ let sx=null;$('info').addEventListener('pointerdown',e=>{sx=e.clientX});addEvent
 let held=null;(function pad(){const now={};try{for(const p of navigator.getGamepads?.()||[]){if(!p||!p.connected)continue;const b=i=>p.buttons[i]?.pressed,x=p.axes[0]||0;if(b(14)||x<-.55)now.l=1;if(b(15)||x>.55)now.r=1;if(b(0)||b(9))now.go=1}}catch(e){}
  if(held&&document.hasFocus()){if(now.l&&!held.l)pick(at-1,true);if(now.r&&!held.r)pick(at+1,true);if(now.go&&!held.go)play()}held=now;requestAnimationFrame(pad)})();
 {const r=document.documentElement;if(r.requestFullscreen){$('full').style.display='grid';$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():r.requestFullscreen())?.catch?.(()=>{})}}}
-addEventListener('resize',sizeTitle);
+/* make every cartridge fit across the screen; only very long collections scroll */
+function fit(){const W=innerWidth,H=innerHeight,p=H>W,n=$('carts').children.length,avail=W-56,
+ max=p?Math.min(190,H*.13,W*.3):H<=480?Math.min(100,H*.22):Math.min(176,H*.2,W*.17);
+ document.documentElement.style.setProperty('--cart',Math.round(Math.max(64,Math.min(max,avail/(n+(n-1)*.16))))+'px');slot()}
+/* the slot opening sits under whichever cartridge is plugged in */
+function slot(){const m=$('mouth'),b=carts[at];if(!b)return;const r=b.getBoundingClientRect();m.style.left=(r.left-8)+'px';m.style.width=(r.width+16)+'px';m.classList.add('on')}
+$('carts').addEventListener('scroll',slot,{passive:true});
+addEventListener('resize',()=>{fit();sizeTitle()});fit();
+/* once, after opening: the other cartridges hop to show they can be picked */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>[...$('carts').children].forEach((c,k)=>{if(c.getAttribute('aria-pressed')==='true')return;setTimeout(()=>{c.classList.add('hop');c.addEventListener('animationend',()=>c.classList.remove('hop'),{once:true})},k*140)}),900);
 /* coming back from a game: lift the cartridge out again and refresh the progress line */
 addEventListener('pageshow',e=>{if(e.persisted){busy=false;held=null;document.body.classList.remove('go');carts.forEach(b=>b.classList.remove('in'));pick(at)}});
 pick(Math.max(0,G.findIndex(g=>g.id===get('jh-last'))));

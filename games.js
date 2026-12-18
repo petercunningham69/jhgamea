@@ -4,7 +4,7 @@
 window.GAMES = [
   {
     id: 'treasure',                       // folder name inside /games
-    title: ['The Secret', 'Treasure'],    // one or two short lines
+    title: ['The Secret', 'Treasure'], short: 'Treasure',    // one or two short lines
     blurb: 'Find the relics. Grab the gold!',
     art: 'art/treasure.png', pixelArt: true, focus: '80%', focusTall: '97%',
     label: 'art/treasure-label.webp',
@@ -13,7 +13,7 @@ window.GAMES = [
   },
   {
     id: 'christmas',
-    title: ['Snow Globe', 'Heist'],
+    title: ['Snow Globe', 'Heist'], short: 'Christmas',
     blurb: 'Humbug has stolen Christmas. Get it back!',
     art: 'art/christmas.png', pixelArt: true, focus: '82%', focusTall: '98%',
     label: 'art/christmas-label.webp',
@@ -22,7 +22,7 @@ window.GAMES = [
   },
   {
     id: 'temple-dash',
-    title: ['Temple', 'Dash'],
+    title: ['Temple', 'Dash'], short: 'Temple Dash',
     blurb: 'He\u2019s right behind you. Run!',
     art: 'art/temple-dash.webp', pixelArt: false, focus: '72%', focusTall: '84%',
     label: 'art/temple-dash-label.webp',

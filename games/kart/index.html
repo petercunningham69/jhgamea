@@ -515,7 +515,7 @@ function grid(){const T=TK;FINS=0;RT=0;bestLap=0;lapT0=0;ME=K.find(k=>k.id===sav
  const order=K.filter(k=>k!==ME);order.sort(()=>Math.random()-.5);order.splice(4,0,ME);
  order.forEach((k,j)=>{const row=fl(j/2),s=T.L-5-row*7.5,l=(j%2?1:-1)*HALF*.4+(row%2?1:-1)*.6;tp(s,l);Object.assign(k,{slow:0,x:_tp.x,z:_tp.z,y:0,vy:0,a:_tp.a,va:_tp.a,v:0,i:fl(wrapS(s)/T.seg),s:wrapS(s),lat:l,lap:-1,half:true,drift:0,charge:0,boost:0,spin:0,item:null,roul:0,shield:0,gold:0,coins:0,fin:0,fi:0,fall:0,inv:0,ramp:null,air:0,st:0});
   k.prog=-T.L+k.s;k.h=Hs(k.s);k.d=Ds(k.s);k.ai.lane=(rs()-.5)*1.1;k.ai.it=1+Math.random()*2;
-  const sk=k===ME?1:k.r.skill*(k.id==='j'||k.id==='h'?1:1);k.ai.base=sk*(save.hard?1:.9);});
+  const sk=k===ME?1:k.r.skill*(k.id==='j'||k.id==='h'?1:1);k.ai.base=sk*(save.hard?1:.96);});
  for(const b of T.boxes){b.t=0;b.m.visible=true}for(const c of T.coins){c.t=0;c.m.visible=true}
  for(const h of HZ)WG.remove(h.m);HZ.length=0;for(const s of SB)WG.remove(s.m);SB.length=0;
  for(const k of K)pose(k,0)}
@@ -564,7 +564,7 @@ function drive(k,dt,inp){const T=TK;
  else{k.a-=k.st*rate*dt;if(inp.drift&&!k.dPrev&&gnd&&k.spin<=0){if(abs(inp.steer)>.25&&k.v>11){k.drift=Math.sign(inp.steer);k.charge=0}k.vy=k===ME?6.8:3.6;k.y+=.01;k.hop=1;S3(k,'hop')}
   else if(inp.drift&&k.hop&&k.y>0&&abs(inp.steer)>.35&&k.v>11){k.drift=Math.sign(inp.steer);k.charge=0}}
  k.dPrev=inp.drift;
- if(inp.assist&&abs(inp.steer)<.1&&!k.drift){const want=T.A[(k.i+6)%T.n]+clamp(k.lat/HALF,-1,1)*.25;k.a+=wrapA(want-k.a)*Math.min(1,1.6*dt)}
+ if(inp.assist&&abs(inp.steer)<.1&&!k.drift){const want=T.A[(k.i+6)%T.n]+clamp(k.lat/HALF,-1,1)*.25;k.a+=wrapA(want-k.a)*Math.min(1,.9*dt)}
  const grip=!gnd?.5:k.drift?3.4:ice?1.4:11;k.va+=wrapA(k.a-k.va)*(1-Math.exp(-grip*dt));
  if(abs(wrapA(k.a-k.va))>1.1)k.va=k.a-Math.sign(wrapA(k.a-k.va))*1.1;
  k.x+=-sin(k.va)*k.v*dt;k.z+=-cos(k.va)*k.v*dt;
@@ -573,7 +573,7 @@ function drive(k,dt,inp){const T=TK;
  /* falling off the sky road, or into a gap */
  if(!T.walls&&k.y<=.001&&!k.ramp&&(abs(k.lat)>HALF+(save.hard?1.4:2.2)||inGap(k.s))&&k.inv<=0){k.fall=1.1;k.vy=-2;k.drift=0;S3(k,'fall');return}
  if(T.walls){const lim=(T.bridge&&inR(k.s,T.bridge[0]-2,T.bridge[1]+2))?HALF+.2:WALL-.75;if(abs(k.lat)>lim){const sg=Math.sign(k.lat),dl=abs(k.lat)-lim;k.x-=T.RX[k.i]*sg*dl;k.z-=T.RZ[k.i]*sg*dl;k.lat=sg*lim;
-   const into=sin(wrapA(k.va-T.A[k.i]))*-sg;if(into>.05){k.v*=1-clamp(into*(save.hard?.9:.6),0,.6);k.va=lerp(k.va,T.A[k.i]+wrapA(k.va-T.A[k.i])*.3,.7);k.a=lerp(k.a,T.A[k.i],.25);if(k.v>8&&(!k.bonkT||RT-k.bonkT>.4)){k.bonkT=RT;S3(k,'bonk');puff(k.x+T.RX[k.i]*sg,k.h+1,k.z+T.RZ[k.i]*sg,4,'#ffffff',4,.25)}}}}
+   const into=sin(wrapA(k.va-T.A[k.i]))*-sg;if(into>.05){k.v*=1-clamp(into*(save.hard?.9:.78),0,.6);k.va=lerp(k.va,T.A[k.i]+wrapA(k.va-T.A[k.i])*.3,.7);k.a=lerp(k.a,T.A[k.i],.25);if(k.v>8&&(!k.bonkT||RT-k.bonkT>.4)){k.bonkT=RT;S3(k,'bonk');puff(k.x+T.RX[k.i]*sg,k.h+1,k.z+T.RZ[k.i]*sg,4,'#ffffff',4,.25)}}}}
  /* boost pads */
  if(gnd)for(const p of T.pads){const ds=wrapS(k.s-p.s+2.2);if(ds<4.4&&abs(k.lat-p.l)<1.9){if(k.boost<.8)S3(k,'pad');k.boost=Math.max(k.boost,1.1)}}
  if(gnd&&k.gold<=0)for(const p of T.slows){const ds=wrapS(k.s-p.s+2.2);if(ds<4.4&&abs(k.lat-p.l)<1.9){if(!(k.slow>0)){S3(k,'slow');puff(k.x,k.h+.5,k.z,10,['#ff3a2a','#7a1a1a'],5,.35,1.5)}k.slow=1.2;k.boost=0;k.v=Math.min(k.v,15)}}}
@@ -587,7 +587,7 @@ function aiInput(k,dt){const T=TK,ai=k.ai,n=T.n;
  lane=clamp(lane,-HALF*.8,HALF*.8);
  const tx=T.PX[j]+T.RX[j]*lane,tz=T.PZ[j]+T.RZ[j]*lane,want=Math.atan2(-(tx-k.x),-(tz-k.z)),d=wrapA(want-k.a);
  const bend=abs(wrapA(T.A[(k.i+14)%n]-T.A[k.i])),slow=1-clamp(bend-.45,0,.6)*.3;
- const rel=ME?clamp((ME.prog-k.prog)/110,-.13,save.hard?.16:.1):0;ai.mul=ai.base*slow*(1+rel)*(k.fin?.8:1);
+ const rel=ME?clamp((ME.prog-k.prog)/110,-.1,save.hard?.16:.14):0;ai.mul=ai.base*slow*(1+rel)*(k.fin?.8:1);
  if(k.item&&k.roul<=0){ai.it-=dt;if(ai.it<=0){const it=k.item;let go=false;
    if(it==='turbo'||it==='gold')go=bend<.3;else if(it==='shield')go=true;
    else if(it==='snow')go=k.place>1&&!!ORDER[k.place-2]&&ORDER[k.place-2].prog-k.prog<70;

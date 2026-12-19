@@ -19,6 +19,13 @@ Drive through **?** boxes for a turbo, a coconut to drop, a snowball that chases
 | Use item | Tap the item box | X | B, X, Y or L1 |
 | Pause | Pause button | P or Esc | Start / Options |
 
+## Two players
+
+**Same screen** (a tablet, laptop or TV): the screen splits in two. On a keyboard, the first player uses W A S D, Space to jump and E for items; the second uses the arrow keys, Right Shift to jump and Enter for items. Two controllers work too, one each. On a tablet, each player gets their own buttons on their half.
+
+**2 phones** (both on the same wifi): one phone taps *2 phones → Make a room* and gets a 4-letter code; the other taps *2 phones*, types the code and taps *Join*. The first phone picks the track and starts the race, and runs it; the other phone sends its controls and shows the race. Each phone keeps its own trophies.
+The phones find each other through the free PeerJS service (loaded from jsdelivr only when you tap *2 phones*), then talk directly. 2 phones needs the JHgames site; it does not work inside the Claude preview.
+
 Easy mode gently steers you back onto the road. Hard mode turns that off and makes the rivals faster.
 
 The game is `index.html`. `three.min.js` is the three.js 3D library (MIT licence, see `three-LICENSE.txt`).

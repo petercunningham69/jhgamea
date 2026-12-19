@@ -28,5 +28,7 @@ The phones find each other through the free PeerJS service (loaded from jsdelivr
 
 Easy mode gently steers you back onto the road. Hard mode turns that off and makes the rivals faster.
 
+Each track has its own song in `music/` (track1.mp3 Tomb Raceway, track2.mp3 Jungle River, track3.mp3 Humbug's Mountain, track4.mp3 Sky Ruins). A song loads only when its track is picked, loops, and speeds up a little on the final lap.
+
 The game is `index.html`. `three.min.js` is the three.js 3D library (MIT licence, see `three-LICENSE.txt`).
 There is nothing to build: any web host can serve the folder as it is.

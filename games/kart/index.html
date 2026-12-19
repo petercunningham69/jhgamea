@@ -251,10 +251,20 @@ function mstep(s,st,t,sp,heat){const bar=fl(st/16)%8,i=st%16,row=s.mel[bar],c=ro
  if(i%2===0)tn(F(r,i%4===2?-1:-2),t,sp*1.7,'triangle',.13,musBus);
  if(bar>=4||heat)tn(F(r+[0,2,4,7][i%4]),t,sp*.8,'p12',.02,leadBus);
  if(c!=='-'&&c!=='.'){const d=parseInt(c,36);let len=1;while(i+len<16&&row[i+len]==='-')len++;tn(F(d),t,len*sp*.92,'p25',.055,leadBus,0,len>3);tn(F(d,-1),t,len*sp*.92,'triangle',.035,leadBus)}}
-function musicTick(){if(!AC)return;master.gain.value=mute===2?0:1;musBus.gain.value=mute?0:.42;
- const want=['title','race','count','done'].includes(S0)?TUNES[TD.tune]:null;
- if(want!==song){song=want;sStep=0;sTime=0}
- if(!song||AC.state!=='running'||document.hidden)return;const now=AC.currentTime,heat=S0==='race'&&ME&&ME.lap>=LAPS-1?1:0,sp=60/(song.bpm*(heat?1.08:1))/4;if(sTime<now)sTime=now+.06;
+/* each track has its own song, loaded only when it's needed; the chip tune above plays if a song can't load */
+const SONGS=['music/track1.mp3','music/track2.mp3','music/track3.mp3','music/track4.mp3'],MEL=[];let mCur=-1,mLast=-1,mPlay=0;
+function songEl(i){if(!MEL[i]){const a=new Audio();a.src=SONGS[i];a.loop=true;a.preload='auto';a.addEventListener("error",()=>{a.bad=true});MEL[i]=a}return MEL[i]}
+function restartSong(){const a=MEL[mLast];if(a&&!a.bad)try{a.currentTime=0}catch(e){}}
+function musicTick(){if(!AC)return;master.gain.value=mute===2?0:1;
+ const on=['title','race','count','done'].includes(S0)&&!document.hidden,want=on?TD.tune:-1,heat=S0==='race'&&ME&&ME.lap>=LAPS-1?1:0;
+ if(want!==mCur){if(mCur>=0&&MEL[mCur])MEL[mCur].pause();if(want>=0&&want!==mLast&&MEL[want])try{MEL[want].currentTime=0}catch(e){}mCur=want;if(want>=0)mLast=want}
+ const a=want>=0?songEl(want):null;
+ if(a&&!a.bad){musBus.gain.value=0;song=null;a.muted=mute>0;a.volume=.5;try{a.playbackRate=heat?1.06:1;a.preservesPitch=true}catch(e){}
+  if(a.paused&&performance.now()-mPlay>800){mPlay=performance.now();const p=a.play();if(p&&p.catch)p.catch(()=>{})}return}
+ /* backup: the chip tune */
+ musBus.gain.value=mute?0:.42;const wantT=on?TUNES[TD.tune]:null;
+ if(wantT!==song){song=wantT;sStep=0;sTime=0}
+ if(!song||AC.state!=='running')return;const now=AC.currentTime,sp=60/(song.bpm*(heat?1.08:1))/4;if(sTime<now)sTime=now+.06;
  let n=0;while(sTime<now+.25&&n++<8){mstep(song,sStep,sTime,sp,heat);sStep++;sTime+=sp}}
 
 /* ================= 3D SET-UP ================= */
@@ -666,7 +676,7 @@ let firstFin=0;
 /* ================= THE RACE ================= */
 function msg(v,t,d){const m=v.q('.msg');m.textContent=t;m.style.opacity=1;clearTimeout(v.mt);v.mt=setTimeout(()=>m.style.opacity=0,d*1000)}
 const msgAll=(t,d)=>views().forEach(v=>msg(v,t,d));
-function startRace(){if(MODE==='guest')return;audio();S('on');document.body.classList.remove('res','gres');resShown=false;grid();count=3.9;firstFin=0;setS('count');hintAll(true);for(const v of views())v.hc={};updHuds(true);camSnap();
+function startRace(){if(MODE==='guest')return;audio();S('on');restartSong();document.body.classList.remove('res','gres');resShown=false;grid();count=3.9;firstFin=0;setS('count');hintAll(true);for(const v of views())v.hc={};updHuds(true);camSnap();
  if(MODE==='host'&&connOpen())NET.conn.send({t:'start',ti:TRACKS.indexOf(TD),hard:save.hard,order:GRID,gw:BRO(save.who)})}
 function camSnap(){for(const v of views())if(v.k)camFollow(v,1/60,true)}
 function standings(){const fin=K.filter(k=>k.fin).sort((a,b)=>a.fi-b.fi),rest=K.filter(k=>!k.fin).sort((a,b)=>b.prog-a.prog);return fin.concat(rest)}
@@ -840,7 +850,7 @@ function guestData(d){if(!d||!d.t)return;
  if(d.t==='full'){nst('That room already has two players.');netClose();return}
  if(d.t==='lobby'){const first=MODE!=='guest';NET.me=d.gw;NET.hn=d.hn;NET.hard=d.hard;MODE='guest';if(TRACKS.indexOf(TD)!==d.ti)buildTrack(d.ti);
   if(S0!=='title'){document.body.classList.remove('res','gres','pausing');setS('title')}showroom();modeUI();document.body.classList.remove('netp');if(first){S('got');tmsg('You’re in '+d.hn+'’s room!')}}
- else if(d.t==='start'){NET.me=d.gw;NET.hard=d.hard;if(TRACKS.indexOf(TD)!==d.ti)buildTrack(d.ti);audio();document.body.classList.remove('res','gres','pausing');resShown=false;grid(d.order);count=3.9;NET.cc=4;NET.gs={};setS('count');layout();hintAll(true);V[0].hc={};updHuds(true);camSnap();NET.last=performance.now()}
+ else if(d.t==='start'){NET.me=d.gw;NET.hard=d.hard;if(TRACKS.indexOf(TD)!==d.ti)buildTrack(d.ti);audio();restartSong();document.body.classList.remove('res','gres','pausing');resShown=false;grid(d.order);count=3.9;NET.cc=4;NET.gs={};setS('count');layout();hintAll(true);V[0].hc={};updHuds(true);camSnap();NET.last=performance.now()}
  else if(d.t==='st'){if(S0==='count'||S0==='race'||S0==='done'||S0==='pause')applySnap(d)}
  else if(d.t==='res'){for(const[id,f]of d.list){const k=KID(id);k.fin=f}renderResults(d.list.map(e=>KID(e[0])),[V[0].k])}}
 const r2=x=>Math.round(x*100)/100;

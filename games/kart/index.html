@@ -64,7 +64,7 @@ body[data-s=pause] #pause{display:grid}body.res #done{display:grid}body.res #hud
 .tb svg{width:44px;height:44px;fill:#fff}.tb.on{background:rgba(255,210,74,.9);color:#3a1c06}.tb.on svg{fill:#3a1c06}
 #tl{left:calc(18px + var(--sl));bottom:calc(24px + var(--sb))}#tr{left:calc(124px + var(--sl));bottom:calc(24px + var(--sb))}
 #tb{left:calc(72px + var(--sl));bottom:calc(128px + var(--sb));width:70px;height:70px;font-size:15px}
-#td{right:calc(18px + var(--sr));bottom:calc(24px + var(--sb));width:104px;height:104px;font-size:19px}
+#tg{right:calc(18px + var(--sr));bottom:calc(24px + var(--sb));width:112px;height:112px;font-size:24px;background:rgba(58,160,96,.8)}#td{right:calc(146px + var(--sr));bottom:calc(30px + var(--sb));width:88px;height:88px;font-size:18px}
 #tu{right:calc(134px + var(--sr));bottom:calc(40px + var(--sb));width:84px;height:84px}
 #tu canvas{width:48px;height:48px}
 #flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0}
@@ -117,7 +117,8 @@ h2{margin:0;font-size:clamp(34px,6vw,58px);line-height:1.05;font-weight:700;colo
     <button class="tb" id="tl" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 3v18L4 12z"/></svg></button>
     <button class="tb" id="tr" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8 3v18l12-9z"/></svg></button>
     <button class="tb" id="tb">Brake</button>
-    <button class="tb" id="td">Drift</button>
+    <button class="tb" id="td">Jump</button>
+    <button class="tb" id="tg">Go</button>
   </div>
 </section>
 
@@ -555,18 +556,19 @@ function drive(k,dt,inp){const T=TK;
  if(offr&&gnd&&k.boost<=0&&k.gold<=0)vmax=Math.min(vmax,13);
  if(k.slow>0){k.slow-=dt;vmax=Math.min(vmax,14)}
  if(k.boost>0){k.boost-=dt;vmax=Math.max(vmax,VMAX*1.38)}if(k.gold>0)vmax=Math.max(vmax,VMAX*1.32);
- if(inp.brake)k.v=Math.max(-9,k.v-(k.v>0?34:12)*dt);else if(k.v<vmax)k.v=Math.min(vmax,k.v+(k.boost>0||k.gold>0?42:ACC*(k.v<8?1.6:1))*dt);else k.v=damp(k.v,vmax,gnd?2.2:.6,dt);
+ const push=inp.gas||k.boost>0||k.gold>0;if(inp.brake)k.v=Math.max(-9,k.v-(k.v>0?34:12)*dt);else if(push&&k.v<vmax)k.v=Math.min(vmax,k.v+(k.boost>0||k.gold>0?42:ACC*(k.v<8?1.6:1))*dt);else if(push)k.v=damp(k.v,vmax,gnd?2.2:.6,dt);else{k.v=k.v>0?Math.max(0,k.v-(gnd?8:1)*dt):Math.min(0,k.v+8*dt);if(k.v>vmax)k.v=damp(k.v,vmax,2.2,dt)}
  const sp=clamp(abs(k.v)/9,0,1),rate=TURN*sp*(1-.22*clamp(k.v/VMAX,0,1))*(k.v<0?-1:1);
  k.st=damp(k.st,inp.steer,12,dt);
  if(k.drift){k.a-=(k.drift*.72+k.st*.5)*TURN*1.05*sp*dt;const hard=Math.sign(k.st)===k.drift?1.5:1;const c0=k.charge;k.charge+=dt*hard;if((c0<.9&&k.charge>=.9)||(c0<1.9&&k.charge>=1.9))S3(k,'spark');
   if(!inp.drift||k.v<9||k.spin>0){if(k.charge>=1.9){k.boost=Math.max(k.boost,1.1);S3(k,'boost')}else if(k.charge>=.9){k.boost=Math.max(k.boost,.65);S3(k,'boost')}k.drift=0;k.charge=0}}
- else{k.a-=k.st*rate*dt;if(inp.drift&&!k.dPrev&&gnd&&k.v>11&&k.spin<=0){if(abs(inp.steer)>.25){k.drift=Math.sign(inp.steer);k.charge=0}k.vy=3.6;k.y+=.01;S3(k,'hop')}}
+ else{k.a-=k.st*rate*dt;if(inp.drift&&!k.dPrev&&gnd&&k.spin<=0){if(abs(inp.steer)>.25&&k.v>11){k.drift=Math.sign(inp.steer);k.charge=0}k.vy=k===ME?6.8:3.6;k.y+=.01;k.hop=1;S3(k,'hop')}
+  else if(inp.drift&&k.hop&&k.y>0&&abs(inp.steer)>.35&&k.v>11){k.drift=Math.sign(inp.steer);k.charge=0}}
  k.dPrev=inp.drift;
  if(inp.assist&&abs(inp.steer)<.1&&!k.drift){const want=T.A[(k.i+6)%T.n]+clamp(k.lat/HALF,-1,1)*.25;k.a+=wrapA(want-k.a)*Math.min(1,1.6*dt)}
  const grip=!gnd?.5:k.drift?3.4:ice?1.4:11;k.va+=wrapA(k.a-k.va)*(1-Math.exp(-grip*dt));
  if(abs(wrapA(k.a-k.va))>1.1)k.va=k.a-Math.sign(wrapA(k.a-k.va))*1.1;
  k.x+=-sin(k.va)*k.v*dt;k.z+=-cos(k.va)*k.v*dt;
- if(!k.ramp&&(k.y>0||k.vy>0)){k.vy-=30*dt;k.y+=k.vy*dt;if(k.y<=0){k.y=0;if(k.vy<-5){S3(k,'land');puff(k.x,k.h+.3,k.z,5,TD.ground||'#ffffff',5,.35,1.5)}k.vy=0;k.air=0}}
+ if(!k.ramp&&(k.y>0||k.vy>0)){k.vy-=30*dt;k.y+=k.vy*dt;if(k.y<=0){k.y=0;if(k.vy<-5){S3(k,'land');puff(k.x,k.h+.3,k.z,5,TD.ground||'#ffffff',5,.35,1.5)}k.vy=0;k.air=0;k.hop=0}}
  locate(k);
  /* falling off the sky road, or into a gap */
  if(!T.walls&&k.y<=.001&&!k.ramp&&(abs(k.lat)>HALF+(save.hard?1.4:2.2)||inGap(k.s))&&k.inv<=0){k.fall=1.1;k.vy=-2;k.drift=0;S3(k,'fall');return}
@@ -575,7 +577,7 @@ function drive(k,dt,inp){const T=TK;
  /* boost pads */
  if(gnd)for(const p of T.pads){const ds=wrapS(k.s-p.s+2.2);if(ds<4.4&&abs(k.lat-p.l)<1.9){if(k.boost<.8)S3(k,'pad');k.boost=Math.max(k.boost,1.1)}}
  if(gnd&&k.gold<=0)for(const p of T.slows){const ds=wrapS(k.s-p.s+2.2);if(ds<4.4&&abs(k.lat-p.l)<1.9){if(!(k.slow>0)){S3(k,'slow');puff(k.x,k.h+.5,k.z,10,['#ff3a2a','#7a1a1a'],5,.35,1.5)}k.slow=1.2;k.boost=0;k.v=Math.min(k.v,15)}}}
-const NOI={steer:0,brake:0,drift:false};
+const NOI={steer:0,brake:0,drift:false,gas:false};
 function respawn(k){const T=TK;let s=k.s;for(const[a,b]of T.gaps)if(inR(s,a-6,b))s=b+5;tp(s,0);Object.assign(k,{x:_tp.x,z:_tp.z,y:2.5,vy:0,a:_tp.a,va:_tp.a,v:8,lat:0,inv:1.6,spin:0,drift:0,charge:0,ramp:null});k.i=fl(wrapS(s)/T.seg);locate(k);puff(k.x,k.h+2,k.z,14,'#ffffff',6,.6,1);S3(k,'whoosh')}
 function aiInput(k,dt){const T=TK,ai=k.ai,n=T.n;
  const look=fl(clamp(5+k.v*.42,5,18)),j=(k.i+look)%n;ai.wob+=dt*ai.wf;let lane=clamp(ai.lane+sin(ai.wob)*.25,-.7,.7)*HALF;
@@ -591,7 +593,7 @@ function aiInput(k,dt){const T=TK,ai=k.ai,n=T.n;
    else if(it==='snow')go=k.place>1&&!!ORDER[k.place-2]&&ORDER[k.place-2].prog-k.prog<70;
    else if(it==='coco')go=(k.place<K.length&&!!ORDER[k.place]&&k.prog-ORDER[k.place].prog<28)||Math.random()<.02;
    if(go){useItem(k);ai.it=1+Math.random()*3}else ai.it=.25}}
- return{steer:clamp(-d*2.6,-1,1),brake:0,drift:false}}
+ return{steer:clamp(-d*2.6,-1,1),brake:0,drift:false,gas:true}}
 function pose(k,dt){const M=k.M;if(k.fall<=0){k.h=Hs(k.s);k.d=Ds(k.s)}M.g.position.set(k.x,k.y+(k.h||0),k.z);M.g.rotation.x=damp(M.g.rotation.x,Math.atan(k.d||0),10,dt||1);
  const vis=k.inv>0?fl(RT*14)%2===0:true;M.g.visible=vis;
  M.g.rotation.y=k.a+(k.drift?k.drift*.38:0);M.body.rotation.y=k.spin>0?(1.15-k.spin)*TAU*1.6:0;
@@ -616,13 +618,13 @@ function results(){const T=TK,p=ME.fi||ME.place;document.body.classList.add('res
  (nx?$('next'):$('again')).focus({preventScroll:true});buildTrackRow()}
 const ord=n=>n+(['th','st','nd','rd'][n]||'th');
 const ft=t=>{t=Math.max(0,t);const m=fl(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
-function hint(on){const h=$('hint');if(!on){h.classList.remove('on');return}h.innerHTML=TOUCH?'Steer with ◀ ▶ &nbsp;·&nbsp; hold <b>Drift</b> while turning for a turbo<br>Drive through <b>?</b> boxes, then tap the item box to use it':'Steer: ◀ ▶ arrow keys &nbsp;·&nbsp; Brake: ▼<br>Hold <b>SPACE</b> while turning to drift for a turbo &nbsp;·&nbsp; <b>X</b> uses your item';h.classList.add('on')}
+function hint(on){const h=$('hint');if(!on){h.classList.remove('on');return}h.innerHTML=TOUCH?'Hold <b>Go</b> to drive &nbsp;·&nbsp; steer with ◀ ▶ &nbsp;·&nbsp; <b>Jump</b> hops<br>Hold Jump while turning to drift for a turbo &nbsp;·&nbsp; tap the item box to use an item<br>Hold Go just before GO! for a rocket start':'Hold <b>▲</b> to drive &nbsp;·&nbsp; ◀ ▶ steer &nbsp;·&nbsp; ▼ brake &nbsp;·&nbsp; <b>SPACE</b> jump<br>Hold SPACE while turning to drift for a turbo &nbsp;·&nbsp; <b>X</b> uses your item<br>Hold ▲ just before GO! for a rocket start';h.classList.add('on')}
 function unlocked(i){return i===0||(save.tro[i-1]||9)<=3}
 
 function update(dt){const T=TK;
  if(S0==='count'){const c0=Math.ceil(count);count-=dt;const c1=Math.ceil(count);if(c1!==c0&&c1>0&&c1<=3){msg(String(c1),.8);S('beep')}
-  if(count<=0){setS('race');msg('GO!',.9);S('go');hint(false);for(const k of K)if(k!==ME)k.boost=Math.random()<.4?.6:0;if(goHeld)ME.boost=.8}
-  for(const k of K)pose(k,dt);goHeld=input().drift||goHeld;return}
+  if(count<=0){setS('race');msg('GO!',.9);S('go');hint(false);for(const k of K)if(k!==ME)k.boost=Math.random()<.4?.6:0;if(goHeld){ME.boost=1;ME.v=12;msg('Rocket start!',1);S('boost')}}
+  for(const k of K)pose(k,dt);const ii=input();if(count<1.1&&count>0&&ii.gas)goHeld=true;return}
  RT+=dt;const steps=Math.ceil(dt/(1/60)),h=dt/steps;
  const pin=S0==='done'?null:input();
  for(let q=0;q<steps;q++){for(const k of K){const inp=k===ME&&pin?pin:aiInput(k,h);if(k===ME&&!pin)inp.steer*=.9;drive(k,h,inp)}
@@ -671,19 +673,19 @@ addEventListener('keydown',e=>{if(e.repeat&&KEY[e.code])return;KEY[e.code]=true;
  if((c==='KeyX'||c==='KeyZ'||c==='ControlLeft'||c==='ControlRight'||c==='KeyE'||(c==='Enter'&&(S0==='race'||S0==='count')))&&!e.repeat)usePress=true;
  if((c==='Escape'||c==='KeyP')&&(S0==='race'||S0==='count'))pause(true);else if((c==='Escape'||c==='KeyP')&&S0==='pause')pause(false)});
 addEventListener('keyup',e=>{KEY[e.code]=false});addEventListener('blur',()=>{for(const c in KEY)KEY[c]=false});
-const TB={l:0,r:0,b:0,d:0};
-for(const[id,k]of[['tl','l'],['tr','r'],['tb','b'],['td','d']]){const el=$(id),on=v=>{TB[k]=v;el.classList.toggle('on',!!v)};
+const TB={l:0,r:0,b:0,d:0,g:0};
+for(const[id,k]of[['tl','l'],['tr','r'],['tb','b'],['td','d'],['tg','g']]){const el=$(id),on=v=>{TB[k]=v;el.classList.toggle('on',!!v)};
  el.addEventListener('pointerdown',e=>{e.preventDefault();audio();on(1);try{el.setPointerCapture(e.pointerId)}catch(_){}});for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>on(0))}
 $('slot').addEventListener('pointerdown',e=>{e.preventDefault();usePress=true});
 addEventListener('touchstart',()=>{if(!TOUCH){TOUCH=true;document.body.classList.add('touch');helpText()}},{passive:true});
 let padPrev=[];
 function input(){let st=0,dr=false,br=false,use=usePress;usePress=false;
  if(KEY.ArrowLeft||KEY.KeyA)st-=1;if(KEY.ArrowRight||KEY.KeyD)st+=1;if(TB.l)st-=1;if(TB.r)st+=1;
- dr=!!(KEY.Space||KEY.ShiftLeft||KEY.ShiftRight||TB.d);br=!!(KEY.ArrowDown||KEY.KeyS||TB.b);
+ dr=!!(KEY.Space||KEY.ShiftLeft||KEY.ShiftRight||TB.d);br=!!(KEY.ArrowDown||KEY.KeyS||TB.b);let gas=!!(KEY.ArrowUp||KEY.KeyW||TB.g);
  const gp=navigator.getGamepads?[...navigator.getGamepads()].find(p=>p):null;
- if(gp){const ax=gp.axes[0]||0;if(abs(ax)>.18)st+=ax;const B=i=>gp.buttons[i]&&gp.buttons[i].pressed;if(B(14))st-=1;if(B(15))st+=1;if(B(0)||B(5)||B(7))dr=true;if(B(6)||B(13))br=true;
+ if(gp){const ax=gp.axes[0]||0;if(abs(ax)>.18)st+=ax;const B=i=>gp.buttons[i]&&gp.buttons[i].pressed;if(B(14))st-=1;if(B(15))st+=1;if(B(0)||B(5))dr=true;if(B(6)||B(13))br=true;if(B(12)||(gp.buttons[7]&&gp.buttons[7].value>.12))gas=true;
   const now=[B(1),B(2),B(3),B(4)];if(now.some((v,i)=>v&&!padPrev[i]))use=true;padPrev=now}
- return{steer:clamp(st,-1,1),drift:dr,brake:br,use,assist:!save.hard}}
+ return{steer:clamp(st,-1,1),drift:dr,brake:br,gas,use,assist:!save.hard}}
 function pollMenuPad(){const gp=navigator.getGamepads?[...navigator.getGamepads()].find(p=>p):null;if(!gp)return;const B=i=>gp.buttons[i]&&gp.buttons[i].pressed;const st=B(9);
  if(st&&!pollMenuPad.p){if(S0==='race'||S0==='count')pause(true);else if(S0==='pause')pause(false);else if(S0==='title')startRace();else if(document.body.classList.contains('res'))startRace()}pollMenuPad.p=st}
 function pause(on){if(on){if(S0!=='race'&&S0!=='count')return;pause.was=S0;setS('pause');engine(false,0)}else if(S0==='pause'){setS(pause.was||'race');last=performance.now();$('pz').blur()}}
@@ -722,7 +724,7 @@ let S0='load';function setS(s){S0=s;document.body.dataset.s=s}
 function buildTrackRow(){const row=$('trow');row.innerHTML='';TRACKS.forEach((t,i)=>{const b=document.createElement('button'),u=unlocked(i),tr=save.tro[i];b.className='trk';b.setAttribute('aria-pressed',String(TD===t));b.disabled=!u;
   b.innerHTML=`<b>${u?t.name:'🔒 '+t.name}</b><small>${!u?'Finish top 3 on '+TRACKS[i-1].name:tr<=3?['Gold','Silver','Bronze'][tr-1]+' trophy'+(save.best[i]?' · '+ft(save.best[i]):''):'No trophy yet'}</small>`;
   b.onclick=()=>{audio();S('on');if(TRACKS[i]!==TD){save.ti=i;keep();buildTrack(i);showroom();camT=0;song=null}buildTrackRow()};row.appendChild(b)})}
-function helpText(){$('help').innerHTML=TOUCH?'Steer with ◀ ▶ · hold Drift in corners for a turbo':'◀ ▶ steer · ▼ brake · SPACE drift · X item · P pause'}
+function helpText(){$('help').innerHTML=TOUCH?'Hold Go to drive · ◀ ▶ steer · Jump, and hold it in corners to drift':'▲ drive · ◀ ▶ steer · ▼ brake · SPACE jump/drift · X item · P pause'}
 function showroom(){grid();tp(14,0);Object.assign(ME,{x:_tp.x,z:_tp.z,a:_tp.a,va:_tp.a,s:14,i:fl(14/TK.seg)});pose(ME,0)}
 function who(w){save.who=w;keep();$('pj').setAttribute('aria-pressed',String(w==='j'));$('ph').setAttribute('aria-pressed',String(w==='h'));showroom();camT=0}
 function diff(h){save.hard=h;keep();$('easy').setAttribute('aria-pressed',String(!h));$('hard').setAttribute('aria-pressed',String(h))}

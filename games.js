@@ -29,5 +29,16 @@ window.GAMES = [
     shell: '#2f8f86', letters: ['#ffffff', '#9ff0dc', '#0f4650'],
     progress: s => { let d = 0; try { d = JSON.parse(s('jh-dash') || '{}').done || 0 } catch (e) {}
       return d >= 5 ? 'All 5 worlds finished!' : d ? 'World ' + (d + 1) + ' of 5 is open' : '5 worlds' }
+  },
+  {
+    id: 'kart',
+    title: ['Kart', 'Rally'], short: 'Kart Rally',
+    blurb: 'Ready, steady\u2026 race!',
+    art: 'art/kart.webp', pixelArt: false, focus: '62%', focusTall: '70%',
+    label: 'art/kart-label.webp',
+    shell: '#c9342a', letters: ['#ffe23a', '#ff9a1e', '#5a1408'],
+    progress: s => { let t = {}; try { t = JSON.parse(s('jh-kart') || '{}').tro || {} } catch (e) {}
+      const n = Object.values(t).filter(p => p <= 3).length;
+      return n >= 4 ? 'Trophies on all 4 tracks!' : n ? n + ' of 4 trophies won' : '4 tracks' }
   }
 ];

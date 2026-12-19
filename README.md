@@ -18,4 +18,4 @@ Jackson and Harrison's game collection: one menu, every game. It is plain files 
 
 Run the same `add-game.mjs` command again with the newer folder. The menu stays as it is.
 
-Progress is saved on each device. Temple Dash includes three.js (MIT, see its licence file); the lettering font is Pixelify Sans (OFL, see `shared/`).
+Progress is saved on each device. Temple Dash and Kart Rally include three.js (MIT, see its licence file); the lettering font is Pixelify Sans (OFL, see `shared/`).

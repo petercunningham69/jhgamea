@@ -507,6 +507,9 @@ const SFX={
   thunder:()=>{noise(1.2,0.5,60);tone(55,1.0,'sawtooth',.2,0,.5);},
   zap:()=>{tone(1200,.25,'sawtooth',.12,0,.2);noise(.2,.2,3000);},
   wind:()=>noise(1.4,0.18,600),
+  step:()=>{if(AC)noiseAt(0.04,0.05,AC.currentTime,sfxGain,1800);},
+  land:()=>{tone(140,.1,'sine',.2,0,.6);noise(.08,.12,900);},
+  skid:()=>noise(.3,.12,1200),
   splash:()=>{noise(.45,.35,900);tone(400,.2,'sine',.12,0,.4);},
   portal:()=>[0,7,12,19,24].forEach((s,i)=>tone(392*st(s),.25,'sine',.15,i*.07)),
   win:()=>[0,4,7,12,7,12,16,19,24].forEach((s,i)=>tone(523*st(s),.24,'square',.1,i*.11)),
@@ -818,24 +821,41 @@ function updatePlayer(dt){
   const right=new V3(-fwd.z,0,fwd.x);
   const want=new V3().addScaledVector(fwd,inp.y).addScaledVector(right,inp.x);
   let mag=Math.min(1,want.length());if(mag>0.08)want.normalize();else{want.set(0,0,0);mag=0;}
-  const acc=P.ground?(P.ground.ice?6:45):20;
+  const ice=P.ground&&P.ground.ice,sp0=Math.hypot(P.v.x,P.v.z);
+  const dot=sp0>0.1&&mag>0?(P.v.x*want.x+P.v.z*want.z)/sp0:1;
+  P.skid=!!(P.ground&&!ice&&sp0>4.5&&dot<-0.45);
+  let acc;
+  if(!P.ground)acc=mag>0?16:4;
+  else if(ice)acc=mag>0?6:2.5;
+  else if(P.skid)acc=58;
+  else if(mag===0)acc=32;
+  else acc=sp0<SPEED*mag?34:26;
   if(P.pound){P.v.x=0;P.v.z=0;}
-  else{P.v.x=approach(P.v.x,want.x*SPEED*mag,acc*dt);P.v.z=approach(P.v.z,want.z*SPEED*mag,acc*dt);}
-  if(mag>0.1&&!P.pound)P.face=lerpAngle(P.face,Math.atan2(want.x,want.z),Math.min(1,dt*14));
+  else{const tx=want.x*SPEED*mag,tz=want.z*SPEED*mag,dx=tx-P.v.x,dz=tz-P.v.z,dl=Math.hypot(dx,dz),st=acc*dt;
+    if(dl<=st){P.v.x=tx;P.v.z=tz;}else{P.v.x+=dx/dl*st;P.v.z+=dz/dl*st;}}
+  const prevFace=P.face;
+  if(mag>0.1&&!P.pound&&!P.skid){const rate=P.ground?(sp0<2?18:11):7;P.face=lerpAngle(P.face,Math.atan2(want.x,want.z),Math.min(1,dt*rate));}
+  P.turnRate=(()=>{let d=(P.face-prevFace)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d/Math.max(dt,1e-3);})();
+  if(P.skid&&Math.random()<0.6)puff(new V3(P.p.x,P.p.y+0.1,P.p.z),0xe8dcc8,1,2,.16,.4);
+  if(P.skid&&!P.wasSkid)sfx('skid');P.wasSkid=P.skid;
   P.invT-=dt;P.spinT-=dt;P.spinCd-=dt;P.jumpBuf-=dt;P.flipT-=dt;
   if(P.rope){ropePhysics(dt,inp);return;}
   if(P.jumpBuf>0&&!P.pound){
-    if(P.ground||P.coyote>0){P.v.y=JUMP;P.jumps=1;P.ground=null;P.coyote=0;P.jumpBuf=0;sfx('jump');}
-    else if(P.jumps<2){P.v.y=JUMP*0.92;P.jumps=2;P.jumpBuf=0;P.flipT=0.45;sfx('jump2');puff(new V3(P.p.x,P.p.y,P.p.z),0xffffff,5,2,.14,.3);}
+    if(P.ground||P.coyote>0){P.v.y=JUMP*(P.skid?1.12:1);if(P.skid){P.flipT=0.5;}P.jumps=1;P.ground=null;P.coyote=0;P.jumpBuf=0;P.cut=false;P.airT=0;P.stretchT=0.2;sfx('jump');puff(new V3(P.p.x,P.p.y+0.05,P.p.z),0xffffff,4,2,.13,.3);}
+    else if(P.jumps<2){P.v.y=JUMP*0.92;P.jumps=2;P.jumpBuf=0;P.flipT=0.45;P.cut=false;P.airT=0;P.stretchT=0.18;sfx('jump2');puff(new V3(P.p.x,P.p.y,P.p.z),0xffffff,5,2,.14,.3);}
   }
   P.hovering=false;
   if(P.pound&&P.poundHang>0){P.poundHang-=dt;P.v.y=0;if(P.poundHang<=0)P.v.y=-32;}
   else if(!P.ground&&!P.pound&&jumpHeld()&&P.v.y<0&&P.hoverT>0){P.hovering=true;P.hoverT-=dt;P.v.y=Math.max(P.v.y-GRAV*dt*0.12,-1.1);}
-  else P.v.y-=GRAV*dt;
-  P.v.y=Math.max(P.v.y,P.pound?-34:-26);
-  const wasGround=!!P.ground;
+  else{const held=jumpHeld();
+    P.airT=(P.airT||0)+dt;if(P.v.y>0&&!held&&!P.cut&&P.jumps>0&&P.airT>0.09){P.v.y*=0.6;P.cut=true;}
+    let g=GRAV;if(P.v.y<0)g*=1.25;else if(P.v.y<2.2&&held)g*=0.65;
+    P.v.y-=g*dt;}
+  P.v.y=Math.max(P.v.y,P.pound?-34:-27);
+  P.airVy=P.v.y;
+  const wasGround=!!P.ground;P.lastAirVy=P.v.y;
   P.ground=null;physStep(dt/2);physStep(dt/2);
-  if(P.ground)P.coyote=0.12;else{P.coyote-=dt;if(wasGround&&P.v.y<=0&&P.jumps===0)P.jumps=1;}
+  if(P.ground){P.coyote=0.14;if(!wasGround){const imp=-P.lastAirVy;P.landT=Math.min(0.26,0.1+imp*0.008);P.landK=Math.min(1,imp/22);if(imp>9){puff(new V3(P.p.x,P.p.y+0.05,P.p.z),0xe8dcc8,Math.round(3+imp/4),2.5,.16,.4);sfx('land');}}}else{P.coyote-=dt;if(wasGround&&P.v.y<=0&&P.jumps===0)P.jumps=1;}
   if(P.spinT>0)for(const c of crates)if(c.active&&Math.abs(c.x-P.p.x)<c.w/2+0.9&&Math.abs(c.z-P.p.z)<c.d/2+0.9&&P.p.y<c.y&&P.p.y+P.h>c.y-c.h)breakCrate(c);
   if(P.spinT>0)for(const e of enemies)if(e.alive&&Math.hypot(e.x-P.p.x,e.z-P.p.z)<1.9&&Math.abs(e.y-P.p.y)<1.6)killEnemy(e,e.x-P.p.x,e.z-P.p.z);
   if(P.p.y<killY)fallOut();
@@ -847,17 +867,42 @@ function animKid(dt){
   let ry=P.face;if(P.spinT>0){P.spinAng+=dt*26;ry+=P.spinAng;}
   if(P.pound&&P.poundHang>0)ry+=(0.16-P.poundHang)*40;
   kid.rotation.y=ry;
-  u.rig.rotation.x=P.flipT>0?(1-P.flipT/0.45)*Math.PI*2:0;
+  u.rig.rotation.x=P.flipT>0?(1-P.flipT/0.45)*Math.PI*2:0;u.rig.rotation.z=0;u.rig.rotation.y=0;kid.scale.setScalar(0.85);
   if(P.rope){u.armL.rotation.set(-2.95,0,0.1);u.armR.rotation.set(-2.95,0,-0.1);const sw=P.rope.vel*0.25;u.legL.rotation.x=sw+0.2;u.legR.rotation.x=sw-0.1;u.rig.position.y=0.95;
     u.flames.forEach(f=>f.visible=false);u.thr.material.opacity=0;kid.visible=!(P.invT>0&&Math.floor(time*14)%2===0);shadow.visible=false;return;}
-  if(P.ground){P.phase+=dt*sp*1.6;const k=Math.min(1,sp/5),a=Math.sin(P.phase)*0.9*k;
-    u.legL.rotation.x=a;u.legR.rotation.x=-a;u.armL.rotation.x=-a;u.armR.rotation.x=a;u.armL.rotation.z=0;u.armR.rotation.z=0;
-    u.rig.position.y=0.95+Math.abs(Math.cos(P.phase))*0.06*k;}
-  else{u.rig.position.y=0.95;
-    if(P.hovering){u.legL.rotation.x=0.2;u.legR.rotation.x=-0.1;u.armL.rotation.z=-1.2;u.armR.rotation.z=1.2;u.armL.rotation.x=0;u.armR.rotation.x=0;}
-    else if(P.pound){u.legL.rotation.x=-1.2;u.legR.rotation.x=-1.2;u.armL.rotation.x=-2.6;u.armR.rotation.x=-2.6;u.armL.rotation.z=0;u.armR.rotation.z=0;}
-    else{u.legL.rotation.x=0.7;u.legR.rotation.x=-0.4;u.armL.rotation.x=-2.4;u.armR.rotation.x=0.5;u.armL.rotation.z=0;u.armR.rotation.z=0;}}
-  if(P.spinT>0){u.armL.rotation.z=-1.5;u.armR.rotation.z=1.5;}
+  const A=P.anim||(P.anim={lL:0,lR:0,aLx:0,aRx:0,aLz:0,aRz:0,lean:0,bank:0,bob:0,twist:0,hx:0,hy:0,sq:1,idle:0});
+  const k=Math.min(1,sp/SPEED),T={lL:0,lR:0,aLx:0,aRx:0,aLz:0.08,aRz:-0.08,lean:0,bank:0,bob:0,twist:0,hx:0,hy:0};let rate=14;
+  if(P.ground){
+    if(sp>0.3){A.idle=0;const prev=P.phase;P.phase+=dt*(4.2+sp*1.05);
+      const s1=Math.sin(P.phase),c1=Math.cos(P.phase);
+      T.lL=s1*(0.35+0.6*k);T.lR=-s1*(0.35+0.6*k);T.aLx=-s1*(0.3+0.55*k);T.aRx=s1*(0.3+0.55*k);T.aLz=0.1+0.15*k;T.aRz=-0.1-0.15*k;
+      T.bob=Math.abs(c1)*(0.03+0.07*k)-0.03*k;T.lean=0.08+0.22*k;T.twist=s1*0.14*k;T.hx=-0.06*k;rate=20;
+      if(Math.floor(prev/Math.PI)!==Math.floor(P.phase/Math.PI)&&sp>5){sfx('step');if(Math.random()<0.5)puff(new V3(P.p.x,P.p.y+0.05,P.p.z),0xe8dcc8,1,1,.1,.3);}}
+    else{A.idle+=dt;const br=Math.sin(time*2.2);T.bob=br*0.012;T.aLx=br*0.03;T.aRx=-br*0.03;
+      if(A.idle>2.5)T.hy=Math.sin(A.idle*0.7)*0.45;
+      if(A.idle>6){const tap=Math.max(0,Math.sin(A.idle*9));T.lR=-tap*0.12;}}
+    if(P.skid){T.lean=-0.35;T.lL=-0.5;T.lR=0.25;T.aLx=-1.2;T.aRx=-1.2;T.aLz=0.5;T.aRz=-0.5;T.twist=0;}
+    T.bank=clamp(-P.turnRate*0.035,-0.28,0.28)*k;}
+  else{A.idle=0;rate=10;const vy=P.v.y;
+    if(P.hovering){T.lL=0.25;T.lR=-0.1;T.aLz=1.25;T.aRz=-1.25;T.aLx=-0.2;T.aRx=-0.2;T.bob=Math.sin(time*8)*0.03;T.lean=0.12;}
+    else if(P.pound){T.lL=-1.3;T.lR=-1.3;T.aLx=-2.7;T.aRx=-2.7;T.lean=0.3;rate=22;}
+    else if(vy>2){T.lL=-0.9;T.lR=0.35;T.aLx=-2.5;T.aRx=0.6;T.aLz=0.2;T.aRz=-0.3;T.lean=0.1;T.hx=-0.15;}
+    else if(vy>-3){T.lL=-0.5;T.lR=-0.2;T.aLz=0.9;T.aRz=-0.9;T.aLx=-0.6;T.aRx=-0.6;T.lean=0.05;}
+    else{const fl=Math.sin(time*11)*0.25;T.lL=0.25+fl*0.4;T.lR=-0.15-fl*0.4;T.aLx=-2.2+fl;T.aRx=-2.2-fl;T.aLz=0.5;T.aRz=-0.5;T.lean=-0.08;T.hx=0.12;}
+    T.bank=clamp(-P.turnRate*0.02,-0.2,0.2);}
+  const f=Math.min(1,dt*rate),fs=Math.min(1,dt*8);
+  for(const key of ['lL','lR','aLx','aRx','aLz','aRz','twist','hx','hy'])A[key]+=(T[key]-A[key])*f;
+  A.lean+=(T.lean-A.lean)*fs;A.bank+=(T.bank-A.bank)*fs;A.bob+=(T.bob-A.bob)*Math.min(1,dt*20);
+  u.legL.rotation.set(A.lL,0,0);u.legR.rotation.set(A.lR,0,0);u.armL.rotation.set(A.aLx,0,-A.aLz);u.armR.rotation.set(A.aRx,0,-A.aRz);
+  if(u.head){u.head.rotation.x=A.hx;u.head.rotation.y=A.hy-A.twist*0.8;}
+  u.rig.position.y=0.95+A.bob;u.rig.rotation.x=(P.flipT>0?(1-P.flipT/0.45)*Math.PI*2:0)+A.lean;u.rig.rotation.z=A.bank;u.rig.rotation.y=A.twist;
+  // squash and stretch
+  let sy=1;P.landT=(P.landT||0)-dt;P.stretchT=(P.stretchT||0)-dt;
+  if(P.landT>0)sy=1-Math.sin(P.landT/0.26*Math.PI)*(0.1+0.14*(P.landK||0));
+  else if(P.stretchT>0)sy=1+Math.sin(P.stretchT/0.2*Math.PI)*0.13;
+  else if(!P.ground&&!P.hovering)sy=1+clamp(Math.abs(P.v.y)/60,0,0.06);
+  A.sq+=(sy-A.sq)*Math.min(1,dt*30);const sxz=1/Math.sqrt(A.sq);kid.scale.set(0.85*sxz,0.85*A.sq,0.85*sxz);
+  if(P.spinT>0){u.armL.rotation.z=-1.5;u.armR.rotation.z=1.5;u.armL.rotation.x=0;u.armR.rotation.x=0;}
   u.flames.forEach(f=>{f.visible=P.hovering;f.scale.y=0.8+Math.random()*0.5;});u.thr.material.opacity+=((P.hovering?0.9:0)-u.thr.material.opacity)*0.3;
   kid.visible=!(P.invT>0&&Math.floor(time*14)%2===0);
   // blob shadow

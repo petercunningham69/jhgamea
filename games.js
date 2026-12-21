@@ -40,5 +40,16 @@ window.GAMES = [
     progress: s => { let t = {}; try { t = JSON.parse(s('jh-kart') || '{}').tro || {} } catch (e) {}
       const n = Object.values(t).filter(p => p <= 3).length;
       return n >= 4 ? 'Trophies on all 4 tracks!' : n ? n + ' of 4 trophies won' : '4 tracks' }
+  },
+  {
+    id: 'sky-islands',
+    title: ['Sky', 'Islands'], short: 'Sky Islands',
+    blurb: 'Rescue the Sparklings. Beat Grumblecloud!',
+    art: 'art/sky-islands.webp', pixelArt: false, focus: '55%', focusTall: '60%',
+    label: 'art/sky-islands-label.webp',
+    shell: '#2a6fd6', letters: ['#ffffff', '#ffd23f', '#123a7a'],
+    progress: s => { let p = {}; try { p = JSON.parse(s('jh-sky-islands') || '{}') } catch (e) {}
+      const d = Object.keys(p.done || {}).length, n = Object.values(p.spk || {}).reduce((a, b) => a + b.length, 0);
+      return d >= 5 ? 'All 5 worlds saved! ' + n + ' of 25 Sparklings' : d ? d + ' of 5 worlds, ' + n + ' Sparklings' : '5 worlds' }
   }
 ];

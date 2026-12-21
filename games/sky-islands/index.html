@@ -35,7 +35,7 @@ button{font:inherit;cursor:pointer;border:0}
 </style>
 <div id="title" class="ov">
   <h1><small>Jackson &amp; Harrison</small><span>Sky Islands</span></h1>
-  <div class="col"><button class="btn" id="bPlay">Play</button><p id="ctrlHelp">Move with WASD or arrows. Space to jump (press twice to double jump, hold to hover). J to spin, J in the air to ground pound. Q and E turn the camera. Gamepads work too.</p></div>
+  <div class="col"><div class="row" style="margin:0"><button class="btn" id="bPlay">Play as Jackson</button><button class="btn" id="bPlayH" style="background:#ff6b6b;box-shadow:0 5px 0 #b23a3a">Play as Harrison</button></div><p id="ctrlHelp">Move with WASD or arrows. Space to jump (press twice to double jump, hold to hover). J to spin, J in the air to ground pound. Q and E turn the camera. Gamepads work too.</p></div>
 </div>
 
 <style>
@@ -1896,7 +1896,7 @@ function buildThunder(){
 const ENDING=[
   {t:'With the last Lantern Shard, the <b>Great Lantern</b> blazes back to life, and every Sparkling glows brighter than ever.',art:'lantern'},
   {t:'Grumblecloud wasn\u2019t really bad. He was just lonely. Now he glows with the Sparklings\u2019 light, and he\u2019s become a <b>rainbow cloud</b>.',art:'rainbow'},
-  {t:'The Sky Islands rise high again. And look who\u2019s come looking for his little brother: <b>Harrison!</b> You can now play as Harrison from the Pause menu.',art:'harrison'}];
+  {t:'The Sky Islands rise high again. And look who\u2019s come looking for his little brother: <b>Harrison!</b> Now the brothers can explore the Sky Islands together, so swap between them any time from the Pause menu.',art:'harrison'}];
 function endingArt(k){
   if(k==='lantern')return `<svg viewBox="0 0 320 170"><rect width="320" height="170" fill="#ffe7a8"/><circle cx="160" cy="80" r="70" fill="#fff3c4"/><circle cx="160" cy="80" r="38" fill="#ffd23f"/><rect x="150" y="118" width="20" height="40" fill="#d9c7a3"/>${[[60,40],[260,40],[40,120],[280,120],[110,20],[210,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#ffd23f"/>`).join('')}</svg>`;
   if(k==='rainbow')return `<svg viewBox="0 0 320 170"><rect width="320" height="170" fill="#8fd3ff"/>${['#ff5b5b','#ff9f43','#ffd23f','#5cd65c','#4fb3e8','#6c63ff'].map((c,i)=>`<path d="M${40+i*9} 160A${120-i*9} ${120-i*9} 0 0 1 ${280-i*9} 160" stroke="${c}" stroke-width="9" fill="none"/>`).join('')}<g fill="#fff"><circle cx="130" cy="78" r="30"/><circle cx="165" cy="68" r="36"/><circle cx="200" cy="82" r="26"/><rect x="110" y="78" width="110" height="30" rx="15"/></g><circle cx="150" cy="80" r="5" fill="#333"/><circle cx="180" cy="80" r="5" fill="#333"/><path d="M152 94q13 10 26 0" stroke="#333" stroke-width="4" fill="none"/></svg>`;
@@ -2048,7 +2048,7 @@ function checkPortals(){
     else if(d>3)p.warned=false;}
 }
 function togglePause(){
-  if(mode!=='play')return;paused=!paused;$('pause').hidden=!paused;$('bHero').hidden=!progress.harrison;$('bHero').textContent='Play as '+(progress.hero==='harrison'?'Jackson':'Harrison');$('bHub').hidden=area==='hub';$('bRestart').hidden=area==='hub';
+  if(mode!=='play')return;paused=!paused;$('pause').hidden=!paused;$('bHero').hidden=false;$('bHero').textContent='Play as '+(progress.hero==='harrison'?'Jackson':'Harrison');$('bHub').hidden=area==='hub';$('bRestart').hidden=area==='hub';
   if(paused)$('bResume').focus();
 }
 function confirmOverlay(){
@@ -2070,7 +2070,8 @@ const STORY=[
 let storyI=0;
 function showStory(i){storyI=i;$('storyArt').innerHTML=STORY[i].art;$('storyText').innerHTML=STORY[i].t;$('bNext').textContent=i===STORY.length-1?"Let's go!":'Next';}
 function endStory(){progress.seenStory=true;saveProg();fadeTo(()=>startPlay(()=>buildHub(false)));}
-$('bPlay').addEventListener('click',()=>{initAudio();playSong('hub');
+$('bPlayH').addEventListener('click',()=>{setHero('harrison');$('bPlay').click();});
+$('bPlay').addEventListener('click',e=>{if(e.isTrusted&&progress.hero==='harrison')setHero('jackson');initAudio();playSong('hub');
   if(!progress.seenStory){$('title').hidden=true;$('story').hidden=false;mode='story';showStory(0);$('bNext').focus();}
   else fadeTo(()=>startPlay(()=>buildHub(false)));});
 $('bNext').addEventListener('click',()=>{if(endI>=0){if(endI<ENDING.length-1){endI++;showEndPanel();}else{endI=-1;$('bSkip').hidden=false;fadeTo(()=>startPlay(()=>buildHub(true)));}return;}if(storyI<STORY.length-1)showStory(storyI+1);else endStory();});

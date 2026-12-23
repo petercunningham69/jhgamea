@@ -46,7 +46,7 @@ body[data-s=pause] #pause{display:grid}body.res #done{display:grid}body.res #hud
 /* hud */
 #hud{pointer-events:none}#hud button{pointer-events:auto}
 .view{position:absolute;inset:0;overflow:hidden}#v1{display:none}
-body.split #v1{display:block}body.split.sbs #v0{right:50%}body.split.sbs #v1{left:50%}body.split.tb #v0{bottom:50%}body.split.tb #v1{top:50%}
+body.split #v1{display:block}body.split.sbs #v0{right:50%}body.split.sbs #v1{left:50%}body.split.pt #v0{bottom:50%}body.split.pt #v1{top:50%}
 body.split .view{box-shadow:inset 0 0 0 3px #06181b}
 .pos{position:absolute;left:calc(18px + var(--sl));top:calc(10px + var(--st));font-size:64px;font-weight:700;line-height:1;color:var(--gold)}
 .pos sup{font-size:28px;vertical-align:top;margin-left:2px}
@@ -61,7 +61,7 @@ body.split .view{box-shadow:inset 0 0 0 3px #06181b}
 #pz{position:absolute;right:calc(18px + var(--sr));top:calc(16px + var(--st))}
 #map{position:absolute;right:calc(14px + var(--sr));top:calc(76px + var(--st));width:150px;height:150px}
 body.split #map{right:auto;left:50%;transform:translateX(-50%);top:calc(8px + var(--st));width:110px;height:110px}body.split #pz{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:calc(14px + var(--sb))}
-body.split.tb #map{left:auto;right:calc(12px + var(--sr));transform:none;top:calc(50% - 55px)}body.split.tb #pz{left:auto;right:calc(12px + var(--sr));transform:none;bottom:auto;top:calc(50% + 62px)}
+body.split.pt #pz{left:auto;right:calc(12px + var(--sr));transform:none;bottom:auto;top:calc(50% + 62px)}
 .msg{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:700;font-size:clamp(34px,7vw,76px);line-height:1.05;padding:0 20px;opacity:0;transition:opacity .15s;color:#fff}
 body.split .msg{font-size:clamp(28px,4.4vw,56px)}
 .hint{position:absolute;left:50%;bottom:calc(24% + var(--sb));transform:translateX(-50%);width:max-content;max-width:min(92%,620px);background:#fff;color:#123a42;border-radius:14px;box-shadow:0 0 0 5px #06181b;padding:10px 20px;display:none;font-size:clamp(16px,2.4vw,23px);font-weight:700;line-height:1.3;text-align:center}
@@ -105,6 +105,30 @@ body.res #dh{animation:drop .6s cubic-bezier(.3,1.5,.5,1) both}#board li{animati
 @media(max-height:500px){#logo{width:min(200px,26vw)}#mrow .alt{min-height:38px;font-size:15px;padding:4px 12px}#mpst{font-size:14px;line-height:1.25}#help{display:none}#net{gap:8px;padding-top:8px;padding-bottom:8px}#net h2{font-size:28px}#net p{font-size:15px}#net .big{min-height:46px;font-size:21px}#code{font-size:22px;padding:5px;width:140px}#nst{min-height:0;font-size:15px}#title>p{display:none}.who canvas{width:40px;height:40px}.trk small{display:none}#title .foot{gap:10px 14px}.alt{min-height:42px;font-size:16px}.big{min-height:50px}#map{width:110px;height:110px}.tb{transform:scale(.85);transform-origin:bottom}body.split .pos{font-size:44px}body.split .lapt{top:calc(58px + var(--st));font-size:19px}body.split .time{top:calc(82px + var(--st));font-size:16px}body.split .coin{top:calc(104px + var(--st));font-size:19px}body.split .tag{top:calc(130px + var(--st));font-size:16px}#board{gap:4px;width:min(360px,44vw)}#board li{font-size:14px;padding:0 10px}#tro{height:40px}h2{font-size:32px}#done{gap:8px}#done p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){#logo,#go,#board li,body.res #dh{animation:none}}
 @media(max-height:500px){#tro{display:none!important}#done{gap:6px;overflow:auto}#done h2{font-size:25px}#done p{font-size:14px;line-height:1.2}#done .big{min-height:42px;font-size:19px;padding:4px 18px}#done .alt{min-height:38px}}
+/* touch controls: tall phones and split screen stack Jump above Go so nothing overlaps */
+body.split .lapt,body.split .time,body.split .coin,body.split .tag{line-height:1.1}
+body.split #map{left:auto;right:calc(12px + var(--sr));transform:none;top:calc(8px + var(--st));width:96px;height:96px}
+body.split.sbs #pz{left:auto;right:calc(12px + var(--sr));transform:none;bottom:auto;top:calc(110px + var(--st));width:44px;height:44px}
+body.split.pt #pz{top:calc(50% + 10px)}
+body.touch.split .tc{transform:none}
+body.touch.split .hint{display:none}
+body.touch.pt .tb,body.touch.split .tb{transform:none}
+body.touch.pt .tl,body.touch.pt .tr{width:86px;height:86px}
+body.touch.pt .tl{left:calc(12px + var(--sl))}body.touch.pt .tr{left:calc(106px + var(--sl))}
+body.touch.pt .tg{width:108px;height:108px;right:calc(12px + var(--sr))}
+body.touch.pt .td{width:90px;height:90px;right:calc(21px + var(--sr));bottom:calc(144px + var(--sb))}
+body.touch.pt .tbk{left:calc(67px + var(--sl));bottom:calc(122px + var(--sb))}
+body.touch.pt .hint{bottom:calc(254px + var(--sb));font-size:16px;padding:8px 14px}
+body.touch.split .tl,body.touch.split .tr{width:76px;height:76px;bottom:calc(12px + var(--sb))}
+body.touch.split .tl{left:calc(12px + var(--sl))}body.touch.split .tr{left:calc(96px + var(--sl))}
+body.touch.split .tbk{width:56px;height:56px;font-size:14px;left:calc(64px + var(--sl));bottom:calc(94px + var(--sb))}
+body.touch.split .tg{width:92px;height:92px;font-size:22px;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb))}
+body.touch.split .td{width:72px;height:72px;font-size:16px;right:calc(22px + var(--sr));bottom:calc(110px + var(--sb))}
+body.touch.split .slot{width:66px;height:66px;top:calc(8px + var(--st))}body.touch.split .slot canvas{width:46px;height:46px}
+body.touch.split .pos{font-size:42px;top:calc(6px + var(--st));left:calc(12px + var(--sl))}body.touch.split .pos sup{font-size:20px}
+body.touch.split .lapt{top:calc(52px + var(--st));font-size:17px;left:calc(13px + var(--sl))}body.touch.split .time{top:calc(73px + var(--st));font-size:15px;left:calc(13px + var(--sl))}
+body.touch.split .coin{top:calc(92px + var(--st));font-size:17px;left:calc(13px + var(--sl))}body.touch.split .tag{top:calc(114px + var(--st));font-size:15px;left:calc(13px + var(--sl))}
+@media(max-height:500px){body.touch.sbs:not(.split) .hint{bottom:auto;top:calc(150px + var(--st));max-width:400px;font-size:15px;padding:6px 12px;line-height:1.2}}
 </style>
 </head>
 <body data-s="load">
@@ -866,7 +890,7 @@ function camTitle(dt){camT+=dt*.18;const k=ME,r=8.2,an=(k.sa||0)+PI*.86+sin(camT
 function render(){const w=innerWidth,h=innerHeight;
  sky.visible=true;if(MODE==='split'&&S0!=='title'&&!resShown){REN.setScissorTest(true);for(const v of V){const r=viewRect(v);REN.setViewport(r[0],r[1],r[2],r[3]);REN.setScissor(r[0],r[1],r[2],r[3]);sunAt(v.k);sky.position.copy(v.cam.position);weather(v.cam);REN.render(scene,v.cam)}REN.setScissorTest(false);REN.setViewport(0,0,w,h)}
  else{REN.setViewport(0,0,w,h);if(S0!=='title'&&V[0].k&&!resShown)sunAt(V[0].k);sky.position.copy(cam.position);weather(cam);REN.render(scene,cam)}}
-function layout(){const sp=MODE==='split'&&S0!=='title'&&S0!=='load';document.body.classList.toggle('split',sp);document.body.classList.toggle('sbs',innerWidth>=innerHeight);document.body.classList.toggle('tb',innerWidth<innerHeight)}
+function layout(){const sp=MODE==='split'&&S0!=='title'&&S0!=='load';document.body.classList.toggle('split',sp);document.body.classList.toggle('sbs',innerWidth>=innerHeight);document.body.classList.toggle('pt',innerWidth<innerHeight)}
 addEventListener('resize',layout);
 
 /* ================= INPUT ================= */

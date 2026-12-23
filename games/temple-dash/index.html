@@ -23,7 +23,13 @@ button.pf{outline:5px solid #fff;outline-offset:5px}
 button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 img,canvas.px{image-rendering:pixelated}
 #gl{position:fixed;inset:0;width:100%;height:var(--vh,100%);display:block}
-.lay,#danger,#flash,#load{bottom:auto!important;height:var(--vh,100%)}
+.lay{bottom:auto!important;height:var(--uh,100%)}#danger,#flash,#load,#over,#win,#pause{bottom:auto!important;height:var(--vh,100%)}
+/* full-screen panels reach the bottom, but keep their buttons in the safe part */
+#over,#win,#pause{padding-bottom:calc(18px + var(--sb) + var(--vh,0px) - var(--uh,0px))!important}
+html.ext,html.ext body{overflow:visible;height:var(--vh);min-height:var(--vh)}html.ext body{position:relative}
+html.ext #gl,html.ext .lay,html.ext #danger,html.ext #flash,html.ext #load{position:absolute}html.ext .lay{overflow:hidden}
+/* the reported height already stops above the home bar */
+html.ext{--sb:calc(env(safe-area-inset-bottom,0px)*var(--short,1))}
 .lay{position:fixed;inset:0;display:none;padding:calc(16px + var(--st)) calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl))}
 body[data-s=title] #title,body[data-s=play] #hud,body[data-s=pause] #hud{display:block}
 body[data-s=pause] #pause,body[data-s=over] #over,body[data-s=win] #win{display:grid}
@@ -79,7 +85,7 @@ body[data-s=pause] #pause,body[data-s=over] #over,body[data-s=win] #win{display:
 #hatb{display:flex;gap:9px;align-items:center}#hatb u,.purse u,.hat u{display:inline-block;width:12px;height:16px;background:var(--gold);box-shadow:inset -3px -3px 0 #c98a1c;text-decoration:none}
 body.shop #title{display:none!important}body.shop[data-s=title] #shop{display:grid;grid-template-rows:auto auto 1fr;gap:14px;width:min(600px,56vw);right:auto}
 .shead{display:flex;gap:20px;align-items:center}.shead h2{font-size:42px}.purse{display:flex;gap:8px;align-items:center;font-size:28px;margin-right:auto}.shead .big{min-height:52px;font-size:22px}
-#sm{font-size:18px}#hats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px;align-content:start;overflow-y:auto;touch-action:pan-y;padding:7px;margin:0 -7px;scrollbar-width:thin}#hats *{touch-action:pan-y}
+#sm{font-size:18px}#hats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px;align-content:start;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:7px;margin:0 -7px;scrollbar-width:thin}#hats *{touch-action:pan-y}
 .hat{background:#123a42;border-radius:10px;box-shadow:0 0 0 4px #06181b;padding:6px;display:grid;justify-items:center;gap:1px;font-size:15px;line-height:1.15}.hat img,.hat>i{width:74px;height:62px;object-fit:cover;object-position:50% 70%;image-rendering:auto}.hat img.px{image-rendering:pixelated;object-fit:contain;object-position:50% 50%;padding:4px}.hat span{color:var(--gold);font-weight:700;font-size:17px;display:flex;gap:6px;align-items:center}
 .hat.no{opacity:.72}.hat.can{background:#1d5a66}.hat[aria-pressed=true]{background:var(--gold);color:#3a1c06}.hat[aria-pressed=true] span{color:#8a2a10}
 /* panels */
@@ -89,7 +95,9 @@ body.shop #title{display:none!important}body.shop[data-s=title] #shop{display:gr
 h2{margin:0;font-size:clamp(34px,6vw,58px);line-height:1.05;font-weight:700;color:var(--gold)}
 .lay p{margin:0;font-size:21px}.res{display:flex;gap:12px 30px;flex-wrap:wrap;justify-content:center;font-size:24px;font-weight:700}
 #load{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:var(--deep);font-size:24px}
-@media(max-width:640px){body.shop[data-s=title] #shop{width:auto;right:0;top:calc(var(--vh,100vh)*.44);height:calc(var(--vh,100vh)*.56);gap:10px;background:linear-gradient(rgba(6,24,27,0),rgba(6,24,27,.85) 14%)}#sm{flex-basis:100%;text-align:center}.shead h2{font-size:32px}#boost{width:78px;height:78px}#boost svg{width:62px;height:62px}#prog{left:calc(18px + var(--sl));right:calc(18px + var(--sr));width:auto;transform:none;top:calc(92px + var(--st))}#title .foot{justify-content:center;gap:16px}#title .row{justify-content:center;gap:20px 12px}#title .alt{padding:6px 13px;font-size:17px}#tune0{padding:6px 9px!important}.who{width:80px}.big{width:100%;order:9}#metres{top:calc(86px + var(--st))}}
+@media(max-width:640px){body.shop[data-s=title] #shop{width:auto;right:0;top:calc(var(--uh,100vh)*.44);height:calc(var(--uh,100vh)*.56);gap:10px;background:linear-gradient(rgba(6,24,27,0),rgba(6,24,27,.85) 14%)}#sm{flex-basis:100%;text-align:center}.shead h2{font-size:32px}#boost{width:78px;height:78px}#boost svg{width:62px;height:62px}#prog{left:calc(18px + var(--sl));right:calc(18px + var(--sr));width:auto;transform:none;top:calc(92px + var(--st))}#title .foot{justify-content:center;gap:16px}#title .row{justify-content:center;gap:20px 12px}#title .alt{padding:6px 13px;font-size:17px}#tune0{padding:6px 9px!important}.who{width:78px;padding:5px 4px 3px}.who img{height:52px}.who span{font-size:14px}.big{width:100%;order:9}
+#title p{display:none}#logo{width:min(250px,64vw)}#title .foot{gap:15px 11px;align-items:center}#title .row:not(#wrow){display:contents}#title .alt{min-height:44px;font-size:16px;padding:4px 11px}#title .ic{width:44px;height:44px}#title .big{min-height:56px}
+#easy,#hard{order:1}#pj,#ph{order:0}#hatb,#title .jh-all,#endless{order:2}#tune0,#snd0,#full{order:3}#wrow{order:-1}#hatb{gap:7px}#metres{top:calc(86px + var(--st))}}
 @media(max-height:440px){#boost{width:72px;height:72px}#boost svg{width:56px;height:56px}#pow{bottom:calc(104px + var(--sb))!important}.shead h2{font-size:28px}.shead .big{min-height:42px}body.shop[data-s=title] #shop{gap:8px}.hat img,.hat>i{height:44px}.who img{height:34px}.wbt{width:38px;height:38px;font-size:18px}#wn{font-size:19px}#title .foot{gap:12px 18px}#title .alt{min-height:42px;font-size:16px}#title .ic{width:42px;height:42px}#title .row{gap:12px}#logo{width:min(290px,42vw)}#title p{display:none}#swap{width:88px}#swap img{height:58px}.big{min-height:52px}#hint{top:24%;font-size:18px;padding:8px 16px}#hint svg{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){#hint.now svg,#boost.rdy{animation:none}}
 </style>
@@ -722,7 +730,7 @@ function setWorld(i){const w=WORLDS[i];if(B){B.segs.forEach(s=>s.visible=false);
   if(w.foe&&w.foe.rub){b.rub=build([[0,0,0,3,1.7,1.6,'#6f5480',1,0,.3],[-2.6,0,.2,2.2,2.4,1.6,'#7d6190',1,0,-.4],[2.7,0,.2,2.3,2.1,1.6,'#5c4469',1,0,.5],[-1.2,1.4,0,1.7,1.2,1.3,'#7d6190',1,.2,.6],[1.5,1.5,0,1.8,1.1,1.3,'#6f5480',1,-.2,.2],[-3.3,2,0,1.3,1.6,1.2,'#5c4469',1,.1,.9],[3.4,1.9,0,1.3,1.5,1.2,'#7d6190',1,.1,.2],[.2,2.3,.1,.5,.6,.5,'#58e6ff',2,.3,.4,.3]]);b.rub.visible=false;scene.add(b.rub)}}
  B=BUN[i];wi=i;W=w;segs=B.segs;outside=B.out;Object.assign(K,B.K);DARK.set(w.fog);SKY.set(w.sky);hemi.color.set(w.hem[0]);hemi.groundColor.set(w.hem[1]);{const q=w.sea;liqU.c1.value.set(q[0]);liqU.c2.value.set(q[1]);liqU.hi.value.set(q[2]);liqU.md.value=q[3];const k=w.air;skyU.top.value.set(k[0]);skyU.sunC.value.set(k[1]);skyU.cl.value.set(k[2]);skyU.sd.value.set(...k[3]);skyU.st.value=k[4];skyU.ca.value=k[5];skyU.au.value=k[6];SKT.set(k[0]);RIM.value.set(w.rim);sun.color.set(w.sun||'#ffedc4')}water.scale.x=w.glide?12:1;floor.material=FM[w.fm];rails.visible=!!w.rails;
  FC.length=0;w.fc.forEach(c=>FC.push(new THREE.Color(c)));PC.length=0;(w.pc||w.fc).forEach(c=>PC.push(new THREE.Color(c)));GC.length=0;({1:['#8d8a6c','#837f62'],2:['#eef6ff','#e2eefb'],3:['#ffe9e0','#f6dcd6'],4:['#8fd070','#84c466']}[i]||['#6aa844','#62a03e','#72b04c']).forEach(c=>GC.push(new THREE.Color(c)));
- driftC();floorKey=''}
+ document.documentElement.style.background=w.fc[1];driftC();floorKey=''}
 /* coins + chips are instanced */
 const NC=160,coinM=new THREE.InstancedMesh(boxGeo([[0,-.27,0,.4,.54,.12,'#ffd24a'],[0,-.17,0,.52,.34,.11,'#ffc02a'],[0,-.13,0,.12,.26,.16,'#fff2a0']]),bend(new THREE.MeshLambertMaterial({vertexColors:true,emissive:'#8a5200'}),0,{bev:1,spec:2.2,pow:12}),NC);coinM.frustumCulled=false;coinM.castShadow=true;scene.add(coinM);
 const NP=260,chipM=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),bend(new THREE.MeshBasicMaterial()),NP);chipM.frustumCulled=false;scene.add(chipM);const chips=[];
@@ -878,7 +886,7 @@ function update(dt0){T0+=dt0;UT.value=T0%600;let dt=dt0*(S0==='play'?G.slow:1);
  const Lb=boys[lead],Pb=boys[other(lead)];let pl='run',pp='run',gm=null,pz=.75;
  G.t+=dt;G.sw=Math.min(1,G.sw+dt0*5);G.danger=Math.max(0,G.danger-dt*.35);G.shake=Math.max(0,G.shake-dt0);
  if(S0==='title'){const tall=cam.aspect<.8;G.dist+=9*dt;G.run+=dt*13;gm='run';guard.g.visible=true;guard.g.position.set(tall?0:-.1,0,-G.dist+8.6);
-  wantP.set(tall?.3:1.1,tall?1.6:1.1,-G.dist-(tall?10:5.6));wantL.set(tall?.1:1.75,tall?-.5:2.2,-G.dist+3);if(shopOn){wantP.set(tall?0:.9,1.75,-G.dist-(tall?5.6:4.4));wantL.set(tall?0:1.35,tall?.25:1.45,-G.dist+3)}
+  wantP.set(tall?.3:1.1,tall?1.6:1.1,-G.dist-(tall?10:5.6));wantL.set(tall?.1:1.75,tall?(innerWidth<641?-2.1:-.5):2.2,-G.dist+3);if(shopOn){wantP.set(tall?0:.9,1.75,-G.dist-(tall?5.6:4.4));wantL.set(tall?0:1.35,tall?.25:1.45,-G.dist+3)}
   if(shopOn!==G.sv){G.sv=shopOn;G.svT=.6}G.svT=Math.max(0,(G.svT||0)-dt0);stiff=G.svT>0?9:99}
  else if(S0==='play'&&G.intro>0){G.intro-=dt0;const k=G.intro;gm='roar';guard.g.visible=true;guard.g.position.set(0,0,-G.dist+7+(1-Math.min(1,(2.9-k)*2))*5);pl=pp='scared';
   if(G.roar!==undefined&&k<2.4&&!G.roar){G.roar=1;G.shake=.8;S('stomp')}
@@ -1057,10 +1065,13 @@ addEventListener('gamepaddisconnected',()=>{PADN=null;document.body.classList.re
  ln('JACKSON &',3,3,5,'#ffe23a','#ff9a2a','#c8321e');ln('HARRISON',3,33,5,'#ffe23a','#ff9a2a','#c8321e');ln('TEMPLE DASH',3,64,3,'#ffffff','#bff4e6','#1d5a66')}
 $('ij').src=FACE.j;$('ih').src=FACE.h;sndI();tuneI();capI();
 let FOV0=60;
-/* opened from an iPhone's home screen, the page is told it is shorter than the screen, which left a dark strip at the bottom: use the real height */
-const fullH=()=>{if(navigator.standalone!==true)return innerHeight;const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),q=innerWidth<innerHeight?a:b;return q-innerHeight>0&&q-innerHeight<120?q:innerHeight};
-function size(){const w=innerWidth,h=fullH();document.documentElement.style.setProperty('--vh',h+'px');R.setPixelRatio(PR);R.setSize(w,h,false);postSize();cam.aspect=w/h;const hf=cam.aspect<.8?50:74;cam.fov=FOV0=clamp(2*Math.atan(Math.tan(hf*PI/360)/cam.aspect)*180/PI,44,82);cam.updateProjectionMatrix()}
-addEventListener('resize',size);size();
+/* Opened from an iPhone's home screen, iOS reports a page shorter than the screen and cuts off anything 'fixed' at that
+   height, leaving a strip at the bottom. Ordinary page content does paint there, so body.ext turns the layers into
+   ordinary content of the full height. The buttons always stay inside the height iOS reports, so none can be cut off. */
+function fullH(){let q=innerHeight;if(navigator.standalone===true){const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),f=innerWidth<innerHeight?a:b;if(f>q&&f-q<120)q=f}
+ const e=q>innerHeight||(document.documentElement.classList.contains('ext')&&q===innerHeight&&navigator.standalone===true);document.documentElement.classList.toggle('ext',e);return q}
+function size(){const w=innerWidth,h=fullH();const st=document.documentElement.style;st.setProperty('--vh',h+'px');st.setProperty('--uh',innerHeight+'px');st.setProperty('--short',h>innerHeight?0:1);R.setPixelRatio(PR);R.setSize(w,h,false);postSize();cam.aspect=w/h;const hf=cam.aspect<.8?50:74;cam.fov=FOV0=clamp(2*Math.atan(Math.tan(hf*PI/360)/cam.aspect)*180/PI,44,82);cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});
 setWorld(clamp(save.at||0,0,Math.min(4,save.done||0)));wear('j');wear('h');toTitle();warmUp();$('load').style.display='none';
 let slowF=0,fr=0;
 /* draw one of everything while the loading words are up, so the first run doesn't stutter */

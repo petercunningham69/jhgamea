@@ -9,7 +9,7 @@ window.GAMES = [
     art: 'art/treasure.png', pixelArt: true, focus: '80%', focusTall: '97%',
     label: 'art/treasure-label.webp',
     shell: '#d9822b', letters: ['#ffe23a', '#ff9a1e', '#a8260f'],
-    progress: s => +s('jackson-hi') ? 'Best score: ' + (+s('jackson-hi')).toLocaleString('en-IE') : '17 levels'
+    progress: s => +s('jackson-hi') ? 'Best score: ' + (+s('jackson-hi')).toLocaleString('en-IE') : '25 levels'
   },
   {
     id: 'christmas',

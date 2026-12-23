@@ -18,7 +18,7 @@ window.GAMES = [
     art: 'art/christmas.png', pixelArt: true, focus: '82%', focusTall: '98%',
     label: 'art/christmas-label.webp',
     shell: '#c92a35', letters: ['#ffffff', '#ff5a50', '#0e4a22'],
-    progress: s => +s('jxmas-reached') ? 'Door ' + (+s('jxmas-reached') + 1) + ' of 12 is open' : '12 levels'
+    progress: s => +s('jxmas-reached') ? 'Door ' + (+s('jxmas-reached') + 1) + ' of 15 is open' : '15 levels'
   },
   {
     id: 'temple-dash',

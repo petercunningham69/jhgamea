@@ -7,7 +7,6 @@ Finish in the top 3 on a track to open the next one. Trophies and best times are
 
 **On the road:** hold accelerate to drive. Yellow pads speed you up, red pads slow you down, and a well-timed jump hops over red pads and coconuts.
 Hold jump while turning to drift: keep it held until the sparks turn blue, then orange, and let go for a turbo.
-Hold accelerate just before GO! for a rocket start.
 Drive through **?** boxes for a turbo, a coconut to drop, a snowball that chases the kart in front, a shield, or a golden relic.
 
 | | Touch | Keyboard | Controller |
@@ -16,7 +15,7 @@ Drive through **?** boxes for a turbo, a coconut to drop, a snowball that chases
 | Steer | ◀ ▶ buttons | Left / Right (or A / D) | Stick or D-pad |
 | Jump / drift | Jump button | Space or Shift | A / Cross or R1 |
 | Brake | Brake button | Down | Left trigger (L2) |
-| Use item | Tap the item box | X | B, X, Y or L1 |
+| Use item | Round item button beside Jump | X | B, X, Y or L1 |
 | Pause | Pause button | P or Esc | Start / Options |
 
 ## Tricks and dangers

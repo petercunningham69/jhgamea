@@ -129,6 +129,17 @@ body.touch.split .pos{font-size:42px;top:calc(6px + var(--st));left:calc(12px + 
 body.touch.split .lapt{top:calc(52px + var(--st));font-size:17px;left:calc(13px + var(--sl))}body.touch.split .time{top:calc(73px + var(--st));font-size:15px;left:calc(13px + var(--sl))}
 body.touch.split .coin{top:calc(92px + var(--st));font-size:17px;left:calc(13px + var(--sl))}body.touch.split .tag{top:calc(114px + var(--st));font-size:15px;left:calc(13px + var(--sl))}
 @media(max-height:500px){body.touch.sbs:not(.split) .hint{bottom:auto;top:calc(150px + var(--st));max-width:400px;font-size:15px;padding:6px 12px;line-height:1.2}}
+.tb[data-t]::after{content:attr(data-t)}
+.tb svg,.slot canvas{pointer-events:none}
+body.touch .view .slot{left:auto;top:auto;transform:none;border-radius:50%;width:80px;height:80px;background:rgba(18,58,66,.72);right:calc(154px + var(--sr));bottom:calc(132px + var(--sb))}
+body.touch .view .slot canvas{width:50px;height:50px}
+body.touch .view .slot.full{background:rgba(29,90,102,.95);box-shadow:0 0 0 4px #06181b,inset 0 0 0 5px var(--gold);animation:pulse .8s ease-in-out infinite}
+body.touch.pt .view .slot{width:76px;height:76px;right:calc(126px + var(--sr));bottom:calc(120px + var(--sb))}
+body.touch.pt .tbk{left:calc(56px + var(--sl))}
+body.touch.split .tbk{left:calc(60px + var(--sl))}
+body.touch.split .view .slot{width:58px;height:58px;right:calc(108px + var(--sr));bottom:calc(14px + var(--sb))}body.touch.split .view .slot canvas{width:38px;height:38px}
+@media(max-height:500px){body.touch.sbs:not(.split) .hint{max-width:308px;font-size:14px;top:calc(140px + var(--st))}}
+@media(prefers-reduced-motion:reduce){body.touch .view .slot.full{animation:none}}
 </style>
 </head>
 <body data-s="load">
@@ -165,9 +176,9 @@ body.touch.split .coin{top:calc(92px + var(--st));font-size:17px;left:calc(13px 
     <div class="tc">
       <button class="tb tl" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 3v18L4 12z"/></svg></button>
       <button class="tb tr" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8 3v18l12-9z"/></svg></button>
-      <button class="tb tbk">Brake</button>
-      <button class="tb td">Jump</button>
-      <button class="tb tg">Go</button>
+      <button class="tb tbk" aria-label="Brake" data-t="Brake"></button>
+      <button class="tb td" aria-label="Jump" data-t="Jump"></button>
+      <button class="tb tg" aria-label="Go" data-t="Go"></button>
     </div>
   </div>
   <div class="view" id="v1">
@@ -179,9 +190,9 @@ body.touch.split .coin{top:calc(92px + var(--st));font-size:17px;left:calc(13px 
     <div class="tc">
       <button class="tb tl" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 3v18L4 12z"/></svg></button>
       <button class="tb tr" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8 3v18l12-9z"/></svg></button>
-      <button class="tb tbk">Brake</button>
-      <button class="tb td">Jump</button>
-      <button class="tb tg">Go</button>
+      <button class="tb tbk" aria-label="Brake" data-t="Brake"></button>
+      <button class="tb td" aria-label="Jump" data-t="Jump"></button>
+      <button class="tb tg" aria-label="Go" data-t="Go"></button>
     </div>
   </div>
   <button class="ic" id="pz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
@@ -607,7 +618,7 @@ let MODE='solo',ME=K[0],RT=0,ORDER=[],FINS=0,count=0,doneT=0,GRID=[];
 function grid(order){const T=TK;FINS=0;RT=0;setupHumans();
  let ks;if(order)ks=order.map(KID).filter(Boolean);else{const ai=K.filter(k=>!k.human).sort(()=>Math.random()-.5),hu=K.filter(k=>k.human);ks=hu.length>1?ai.concat(hu):(ai.splice(4,0,hu[0]),ai)}
  GRID=ks.map(k=>k.id);
- ks.forEach((k,j)=>{const row=fl(j/2),s=T.L-5-row*7.5,l=(j%2?1:-1)*HALF*.4+(row%2?1:-1)*.6;tp(s,l);Object.assign(k,{slow:0,x:_tp.x,z:_tp.z,y:0,vy:0,a:_tp.a,va:_tp.a,v:0,i:fl(wrapS(s)/T.seg),s:wrapS(s),lat:l,lap:-1,half:true,drift:0,charge:0,boost:0,spin:0,item:null,roul:0,shield:0,gold:0,coins:0,fin:0,fi:0,fall:0,inv:0,ramp:null,air:0,st:0,goHeld:false,trick:0,tk:0,tq:0,draft:0,ww:0,wz:-1,hitN:-1,lt0:0,best:0,nx:undefined,gx:undefined,place:j+1});
+ ks.forEach((k,j)=>{const row=fl(j/2),s=T.L-5-row*7.5,l=(j%2?1:-1)*HALF*.4+(row%2?1:-1)*.6;tp(s,l);Object.assign(k,{slow:0,x:_tp.x,z:_tp.z,y:0,vy:0,a:_tp.a,va:_tp.a,v:0,i:fl(wrapS(s)/T.seg),s:wrapS(s),lat:l,lap:-1,half:true,drift:0,charge:0,boost:0,spin:0,item:null,roul:0,shield:0,gold:0,coins:0,fin:0,fi:0,fall:0,inv:0,ramp:null,air:0,st:0,trick:0,tk:0,tq:0,draft:0,ww:0,wz:-1,hitN:-1,lt0:0,best:0,nx:undefined,gx:undefined,place:j+1});
   k.prog=-T.L+k.s;k.h=Hs(k.s);k.d=Ds(k.s);k.ai.lane=(rs()-.5)*1.1;k.ai.it=1+Math.random()*2;
   k.ai.base=(k.human?1:k.r.skill)*(save.hard?1:.96)});
  ORDER=ks.slice();skidClear();setLights(0);pod.visible=false;resShown=false;
@@ -826,10 +837,10 @@ function renderResults(all,mine){document.body.classList.add('res');resShown=tru
  $('next').style.display=nx?'':'none';$('next').textContent=nx?'Next: '+TRACKS[ti+1].name:'';(nx?$('next'):g?$('menu'):$('again')).focus({preventScroll:true});buildTrackRow()}
 const ord=n=>n+(['th','st','nd','rd'][n]||'th');
 const ft=t=>{t=Math.max(0,t);const m=fl(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
-const TIPS=['Press jump on a ramp to do a <b>trick</b> and land with a boost','Tuck in behind another kart for a <b>slipstream</b> boost','Keep drifting until the sparks turn <b>pink</b> for a super drift','Hold accelerate just before GO! for a <b>rocket start</b>','A well-timed jump clears red pads and coconuts','Yellow warning signs mean something is coming. Look out!'];
+const TIPS=['Press jump on a ramp to do a <b>trick</b> and land with a boost','Tuck in behind another kart for a <b>slipstream</b> boost','Keep drifting until the sparks turn <b>pink</b> for a super drift','A well-timed jump clears red pads and coconuts','Yellow warning signs mean something is coming. Look out!'];
 let tip=0;
 function hintText(v){const sp=MODE==='split',t='<br><span class="tip">'+TIPS[tip%TIPS.length]+'</span>';
- if(TOUCH)return'Hold <b>Go</b> to drive &nbsp;·&nbsp; ◀ ▶ steer &nbsp;·&nbsp; hold <b>Jump</b> in corners to drift'+t;
+ if(TOUCH)return'Hold <b>Go</b> to drive &nbsp;·&nbsp; ◀ ▶ steer &nbsp;·&nbsp; hold <b>Jump</b> in corners to drift<br>Tap the round <b>item button</b> when it glows gold'+t;
  if(sp)return(v.i?'<b>▲</b> drive &nbsp;·&nbsp; ◀ ▶ steer &nbsp;·&nbsp; ▼ brake<br><b>RIGHT SHIFT</b> jump / drift &nbsp;·&nbsp; <b>ENTER</b> item':'<b>W</b> drive &nbsp;·&nbsp; <b>A D</b> steer &nbsp;·&nbsp; <b>S</b> brake<br><b>SPACE</b> jump / drift &nbsp;·&nbsp; <b>E</b> item')+t;
  return'Hold <b>▲</b> to drive &nbsp;·&nbsp; ◀ ▶ steer &nbsp;·&nbsp; ▼ brake<br><b>SPACE</b> jump, hold it in corners to drift &nbsp;·&nbsp; <b>X</b> item'+t}
 function hintAll(on){if(on)tip++;for(const v of V){const h=v.q('.hint');if(!on){h.classList.remove('on');continue}h.innerHTML=hintText(v);h.classList.add('on')}}
@@ -844,8 +855,8 @@ function animTrack(){boxM.color.setHSL((RT*.25)%1,.75,.68);PADM.color.setScalar(
 
 function update(dt){const T=TK;if(MODE==='guest')return guestUpdate(dt);
  if(S0==='count'){const c0=Math.ceil(count);count-=dt;const c1=Math.ceil(count);if(c1!==c0&&c1>0&&c1<=3){msgAll(String(c1),.8);S('beep');setLights(4-c1)}
-  for(const k of K)if(k.human){const ii=inputFor(k);if(ii&&count<1.1&&count>0&&ii.gas)k.goHeld=true}
-  if(count<=0){setS('race');setLights(3,true);msgAll('GO!',.9);S('go');hintAll(false);for(const k of K){if(!k.human)k.boost=Math.random()<.4?.6:0;else if(k.goHeld){k.boost=1;k.v=12;vmsg(k,'Rocket start!',1);sfor(k,'boost')}}}
+  for(const k of K)if(k.human)inputFor(k);
+  if(count<=0){setS('race');setLights(3,true);msgAll('GO!',.9);S('go');hintAll(false);}
   for(const k of K)pose(k,dt);animTrack();netSend(dt);updHuds();return}
  RT+=dt;const steps=Math.ceil(dt/(1/60)),h=dt/steps;
  const ins=new Map();for(const k of K)if(k.human&&!k.fin&&S0!=='done')ins.set(k,inputFor(k));
@@ -911,6 +922,11 @@ addEventListener('keyup',e=>{KEY[e.code]=false});addEventListener('blur',()=>{fo
 for(const v of V){for(const[c,key]of[['tl','l'],['tr','r'],['tbk','b'],['td','d'],['tg','g']]){const el=v.q('.'+c),on=x=>{v.TB[key]=x;el.classList.toggle('on',!!x)};
   el.addEventListener('pointerdown',e=>{e.preventDefault();audio();on(1);try{el.setPointerCapture(e.pointerId)}catch(_){}});for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>on(0))}
  v.q('.slot').addEventListener('pointerdown',e=>{e.preventDefault();v.use=true})}
+/* iPhone: a long or hard press must not bring up the magnifier, callout or selection */
+const inRace=()=>(S0==='race'||S0==='count'||S0==='done')&&!resShown&&!document.body.classList.contains('pausing');
+document.addEventListener('touchstart',e=>{if(inRace()&&e.cancelable&&!(e.target.closest&&e.target.closest('#pz')))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(inRace()&&e.cancelable)e.preventDefault()},{passive:false});
+for(const n of['contextmenu','selectstart','dragstart','gesturestart','dblclick'])document.addEventListener(n,e=>{if(!(e.target&&e.target.tagName==='INPUT'))e.preventDefault()});
 addEventListener('touchstart',()=>{if(!TOUCH){TOUCH=true;document.body.classList.add('touch');helpText()}},{passive:true});
 const pads=()=>navigator.getGamepads?[...navigator.getGamepads()].filter(p=>p&&p.connected!==false):[];
 function input(v){const sp=MODE==='split',i=v.i;let st=0,dr=false,br=false,gas=false,use=v.use;v.use=false;

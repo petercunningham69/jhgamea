@@ -19,6 +19,13 @@ Drive through **?** boxes for a turbo, a coconut to drop, a snowball that chases
 | Use item | Tap the item box | X | B, X, Y or L1 |
 | Pause | Pause button | P or Esc | Start / Options |
 
+## Tricks and dangers
+
+- **Ramp trick:** press jump on a ramp to roll in the air and land with a boost.
+- **Slipstream:** tuck in behind another kart for about a second to be pulled along.
+- **Super drift:** keep drifting past blue and orange until the sparks turn pink.
+- **Dangers** (look for the yellow warning signs): rolling boulders on Tomb Raceway, falling coconuts on Jungle River, giant snowballs on Humbug's Mountain, and wind on Sky Ruins that pushes you sideways.
+
 ## Two players
 
 **Same screen** (a tablet, laptop or TV): the screen splits in two. On a keyboard, the first player uses W A S D, Space to jump and E for items; the second uses the arrow keys, Right Shift to jump and Enter for items. Two controllers work too, one each. On a tablet, each player gets their own buttons on their half.

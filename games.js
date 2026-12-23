@@ -45,7 +45,7 @@ window.GAMES = [
     id: 'sky-islands',
     title: ['Sky', 'Islands'], short: 'Sky Islands',
     blurb: 'Rescue the Sparklings. Beat Grumblecloud!',
-    art: 'art/sky-islands.webp', pixelArt: false, focus: '55%', focusTall: '60%',
+    art: 'art/sky-islands.webp', pixelArt: false, focus: '62%', focusTall: '66%',
     label: 'art/sky-islands-label.webp',
     shell: '#2a6fd6', letters: ['#ffffff', '#ffd23f', '#123a7a'],
     progress: s => { let p = {}; try { p = JSON.parse(s('jh-sky-islands') || '{}') } catch (e) {}

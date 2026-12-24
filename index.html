@@ -32,6 +32,16 @@ header{display:flex;justify-content:space-between;align-items:flex-start;padding
 #brand{height:clamp(22px,5vh,36px);width:auto;image-rendering:pixelated}
 #full{width:48px;height:48px;border-radius:10px;background:var(--deck);box-shadow:0 4px 0 var(--deckLow),0 0 0 3px var(--ink),0 4px 0 3px var(--ink);display:none;place-items:center}
 #full svg{width:24px;height:24px;fill:#fff}
+#tools{display:flex;gap:18px;align-items:center}
+#reset{height:48px;padding:0 16px;border-radius:10px;background:var(--deck);font-weight:700;font-size:18px;line-height:1;white-space:nowrap;box-shadow:0 4px 0 var(--deckLow),0 0 0 3px var(--ink),0 4px 0 3px var(--ink)}
+/* are you sure? */
+#ask{border:0;padding:26px 24px 30px;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--deck);color:#fff;border-radius:16px;box-shadow:0 0 0 4px var(--ink),0 8px 0 4px var(--ink);text-align:center}
+#ask::backdrop{background:rgba(10,8,26,.8)}
+#ask h2{margin:0;font-size:clamp(26px,6vh,38px);line-height:1.1;color:var(--gold)}#ask p{margin:12px 0 0;font-size:clamp(17px,3.4vh,21px)}
+#ask div{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:24px}
+#ask button{flex:1 1 170px;min-height:58px;padding:0 18px;border-radius:12px;font-weight:700;font-size:22px;line-height:1.1;background:var(--gold);color:#3a1c06;box-shadow:0 5px 0 #c9701c,0 0 0 3px var(--ink),0 5px 0 3px var(--ink)}
+#ask #yes{background:#c92a35;color:#fff;box-shadow:0 5px 0 #7d121b,0 0 0 3px var(--ink),0 5px 0 3px var(--ink)}
+#ask.done #yes{display:none}#ask.done #no{flex:0 1 200px}#ask button:focus-visible{outline-offset:5px}
 #info{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 calc(24px + var(--sr)) clamp(6px,2vh,20px) calc(28px + var(--sl))}
 h1{margin:0}h1 canvas{display:block;image-rendering:pixelated;height:auto;max-width:100%}
 #blurb,#prog{margin:0;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);max-width:24em}
@@ -72,9 +82,10 @@ body.go #dark{opacity:1}
 }
 @media(orientation:landscape) and (max-height:480px){
  :root{--slab:clamp(26px,8vh,38px)}#tip{display:none}
- header{padding-top:calc(12px + var(--st))}#brand{height:20px}#full{position:absolute;top:calc(12px + var(--st));right:calc(16px + var(--sr))}
+ header{padding-top:calc(12px + var(--st))}#brand{height:20px}#tools{position:absolute;top:calc(12px + var(--st));right:calc(16px + var(--sr))}#reset{height:44px;font-size:16px}#ask{padding:18px 20px 22px}#ask div{margin-top:16px}#ask button{min-height:50px}
  #blurb{margin-top:5px}#row{margin-top:9px}#info{padding-bottom:4px}
 }
+@media(max-width:560px){#reset span{display:none}#reset{padding:0 13px}#tools{gap:14px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -82,11 +93,12 @@ body.go #dark{opacity:1}
 <div id="scene" aria-hidden="true"></div>
 <main>
  <header><canvas id="brand" role="img" aria-label="JHgames"></canvas>
-  <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M2 9V2h7v3H5v4zM15 2h7v7h-3V5h-4zM19 15h3v7h-7v-3h4zM2 15h3v4h4v3H2z"/></svg></button></header>
+  <div id="tools"><button id="reset" aria-label="Reset progress">Reset<span> progress</span></button><button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M2 9V2h7v3H5v4zM15 2h7v7h-3V5h-4zM19 15h3v7h-7v-3h4zM2 15h3v4h4v3H2z"/></svg></button></div></header>
  <div id="info"><h1><span class="sr" id="name" aria-live="polite"></span><canvas id="title" aria-hidden="true"></canvas></h1>
   <p id="blurb"></p><div id="row"><button id="play">Play</button><p id="prog"></p></div></div>
  <div id="shelf"><div id="carts" role="group" aria-label="Choose a game"></div><div id="deck"><span id="led"></span><p id="tip">Tap a cartridge to change game</p></div></div>
 </main>
+<dialog id="ask" aria-labelledby="askh" aria-describedby="askp"><h2 id="askh"></h2><p id="askp"></p><div><button id="no"></button><button id="yes">Yes, reset it all</button></div></dialog>
 <div id="dark"></div>
 <script src="games.js"></script>
 <script>
@@ -115,14 +127,22 @@ function pick(i,snd){if(busy)return;at=(i+G.length)%G.length;const g=G[at];
 function play(){if(busy)return;busy=true;const g=G[at];try{localStorage.setItem('jh-last',g.id)}catch(e){}
  carts[at].classList.add('in');document.body.classList.add('go');beep(110,.2,.09);beep(523,.26);beep(659,.33);beep(784,.4,.16);setTimeout(()=>location.href='games/'+g.id+'/',480)}
 $('play').onclick=play;
-addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+addEventListener('keydown',e=>{if($('ask').open){if(/^Arrow/.test(e.key)){e.preventDefault();askMove()}return}if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pick(at+(e.key==='ArrowRight'?1:-1),true);if(document.activeElement.classList.contains('cart'))carts[at].focus()}
  else if((e.key==='Enter'||e.key===' ')&&document.activeElement===document.body){e.preventDefault();play()}});
 /* swipe the picture to change game */
 let sx=null;$('info').addEventListener('pointerdown',e=>{sx=e.clientX});addEventListener('pointerup',e=>{if(sx===null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>50)pick(at+(d<0?1:-1),true)});addEventListener('pointercancel',()=>sx=null);
-/* controller: left and right choose, A or Start plays. Buttons held when the page opens don't count. */
-let held=null;(function pad(){const now={};try{for(const p of navigator.getGamepads?.()||[]){if(!p||!p.connected)continue;const b=i=>p.buttons[i]?.pressed,x=p.axes[0]||0;if(b(14)||x<-.55)now.l=1;if(b(15)||x>.55)now.r=1;if(b(0)||b(9))now.go=1}}catch(e){}
- if(held&&document.hasFocus()){if(now.l&&!held.l)pick(at-1,true);if(now.r&&!held.r)pick(at+1,true);if(now.go&&!held.go)play()}held=now;requestAnimationFrame(pad)})();
+/* start every game again. Only the saves listed in games.js go; settings such as brightness stay. */
+const ask=$('ask'),askMove=()=>{if(!ask.classList.contains('done'))(document.activeElement===$('no')?$('yes'):$('no')).focus()};
+$('reset').onclick=()=>{if(busy)return;ask.classList.remove('done');$('askh').textContent='Are you sure?';$('askp').textContent='This wipes the scores, coins, trophies and unlocked levels in all '+G.length+' games on this device. You can\u2019t get them back.';$('no').textContent='No, keep it';ask.showModal();$('no').focus();beep(440)};
+$('no').onclick=()=>{ask.close();beep(520)};
+$('yes').onclick=()=>{let ok=true;try{for(const g of G)for(const k of g.saves||[])localStorage.removeItem(k)}catch(e){ok=false}
+ ask.classList.add('done');$('askh').textContent=ok?'All reset!':'That didn\u2019t work';$('askp').textContent=ok?'Every game starts from the beginning again.':'This browser won\u2019t let JHgames change its saved progress.';$('no').textContent='OK';$('no').focus();pick(at);if(ok){beep(784);beep(523,.09);beep(330,.18,.16)}};
+ask.addEventListener('click',e=>{if(e.target===ask){const b=ask.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)ask.close()}});
+/* controller: up reaches the reset button, down comes back; left and right choose, A or Start plays. Buttons held when the page opens don't count. */
+let held=null;(function pad(){const now={};try{for(const p of navigator.getGamepads?.()||[]){if(!p||!p.connected)continue;const b=i=>p.buttons[i]?.pressed,x=p.axes[0]||0;if(b(14)||x<-.55)now.l=1;if(b(15)||x>.55)now.r=1;if(b(0)||b(9))now.go=1;const y=p.axes[1]||0;if(b(12)||y<-.55)now.u=1;if(b(13)||y>.55)now.d=1;if(b(1))now.no=1}}catch(e){}
+ const hit=k=>now[k]&&!held[k],f=document.activeElement;if(held&&document.hasFocus()&&ask.open){if(hit('l')||hit('r')||hit('u')||hit('d'))askMove();else if(hit('no'))ask.close();else if(hit('go')&&ask.contains(f))f.click()}
+ else if(held&&document.hasFocus()){if(hit('u'))$('reset').focus({focusVisible:true});if(hit('d')&&f===$('reset'))f.blur();if(now.l&&!held.l)pick(at-1,true);if(now.r&&!held.r)pick(at+1,true);if(hit('go')){if(f===$('reset'))f.click();else play()}}held=now;requestAnimationFrame(pad)})();
 {const r=document.documentElement;if(r.requestFullscreen){$('full').style.display='grid';$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():r.requestFullscreen())?.catch?.(()=>{})}}}
 /* make every cartridge fit across the screen; only very long collections scroll */
 function fit(){const W=innerWidth,H=innerHeight,p=H>W,n=$('carts').children.length,avail=W-56,

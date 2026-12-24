@@ -12,7 +12,7 @@ Jackson and Harrison's game collection: one menu, every game. It is plain files 
 
 1. `node add-game.mjs <folder with the game> <short-name>`
 2. Put a wide background picture and a square label in `art/`
-3. Copy a block in `games.js` and change the words, colours and file names
+3. Copy a block in `games.js` and change the words, colours and file names. List the game's saved keys in `saves`, so "Reset progress" clears them too
 
 ## Update a game
 

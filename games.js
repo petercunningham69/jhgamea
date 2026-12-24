@@ -43,7 +43,7 @@ window.GAMES = [
     saves: ['jh-kart'],
     progress: s => { let t = {}; try { t = JSON.parse(s('jh-kart') || '{}').tro || {} } catch (e) {}
       const n = Object.values(t).filter(p => p <= 3).length;
-      return n >= 4 ? 'Trophies on all 4 tracks!' : n ? n + ' of 4 trophies won' : '4 tracks' }
+      return n >= 7 ? 'Trophies on all 7 tracks!' : n ? n + ' of 7 trophies won' : '7 tracks' }
   },
   {
     id: 'sky-islands',

@@ -2,7 +2,7 @@
 
 A blocky 3D kart racer for Jackson and Harrison. Pick a brother and race Humbug, the Guardian, Snappy the croc and Frosty over 3 laps.
 
-**Tracks:** Tomb Raceway, Jungle River, Humbug's Mountain (icy patches) and Sky Ruins (no walls, and jumps over gaps).
+**Tracks (7):** Tomb Raceway, Jungle River, Humbug's Mountain (icy patches), Sky Ruins (no walls, and jumps over gaps), Crystal Mine (lava river, runaway mine carts), Candy Kingdom (slippery icing, bouncing gumballs you can drive under) and Moon Base (low gravity, falling meteors).
 Finish in the top 3 on a track to open the next one. Trophies and best times are saved on each device.
 
 **On the road:** hold accelerate to drive. Yellow pads speed you up, red pads slow you down, and a well-timed jump hops over red pads and coconuts.
@@ -34,7 +34,7 @@ The phones find each other through the free PeerJS service (loaded from jsdelivr
 
 Easy mode gently steers you back onto the road. Hard mode turns that off and makes the rivals faster.
 
-Each track has its own song in `music/` (track1.mp3 Tomb Raceway, track2.mp3 Jungle River, track3.mp3 Humbug's Mountain, track4.mp3 Sky Ruins). A song loads only when its track is picked, loops, and speeds up a little on the final lap.
+Each track has its own song in `music/` (track1.mp3 Tomb Raceway, track2.mp3 Jungle River, track3.mp3 Humbug's Mountain, track4.mp3 Sky Ruins; for now Crystal Mine shares track 1, Candy Kingdom track 2 and Moon Base track 4). A song loads only when its track is picked, loops, and speeds up a little on the final lap.
 
 The game is `index.html`. `three.min.js` is the three.js 3D library (MIT licence, see `three-LICENSE.txt`).
 There is nothing to build: any web host can serve the folder as it is.
